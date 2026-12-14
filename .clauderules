@@ -1,0 +1,148 @@
+# Clarkes Funeral Directors — Project Rules
+
+Next.js 16 + TypeScript + Tailwind + WordPress (WPGraphQL) headless.
+
+Values marked **TBD** are not confirmed yet. Ask the user; never guess them.
+
+| Item | Value |
+|---|---|
+| Live WordPress backend | TBD |
+| WPGraphQL endpoint | TBD (`<backend>/graphql`) |
+| Local WordPress folder | TBD |
+| Live design reference | TBD |
+| Production domain | TBD |
+| Hosting for Next.js | TBD |
+
+## 0. Hard rules
+
+### 0.1 Never submit a live form
+- Never submit a contact, enquiry, callback, tribute, donation or payment form on the live site. Real families and staff receive these.
+- Reading pages and running GraphQL read queries is allowed.
+- If a check needs a submission, stop and give the user the exact steps.
+
+### 0.2 Claude never touches git
+- No `git add`, `commit`, `push`, branch or any other command that changes the repo.
+- The user does all git work. If something is needed, tell the user what to run.
+
+### 0.3 Git contents
+- The rule files (`clauderules.md`, `AGENTS.md`, `CLAUDE.md`, `PROJECT-CONTEXT.md`) are committed. Do not add them to `.gitignore`.
+- Never commit `.env*`, `node_modules`, `.next`, backend files, SQL dumps or zip files.
+
+### 0.4 Context file, every prompt
+- Before any work: read `PROJECT-CONTEXT.md` and continue from it.
+- After the work: add a short dated entry (what changed, open questions, next step).
+- It is committed, so never write passwords, keys or private client details in it.
+
+### 0.5 Backend code never goes in this repo
+- No plugins, theme changes or PHP here. Write them in the local WordPress folder.
+- Claude does not deploy. Tell the user what to upload, activate or set.
+- Report every plugin change: plugin, file, what changed, and whether the live copy needs re-uploading.
+
+### 0.6 Sensitive subject
+- Visitors may be grieving. UI text must be calm, plain and respectful.
+- Never invent prices, services, staff, reviews or obituaries. Show only real data from WordPress.
+
+## 1. Architecture
+- WordPress holds all content and logic. Next.js only displays it.
+- Do not rebuild plugin logic (pricing, forms, SEO meta) in Next.js.
+- Use WPGraphQL first. Use WP REST only if GraphQL cannot do it, and confirm first.
+- Nothing an admin can edit is hardcoded: menus, headings, body text, images, phone numbers, addresses, opening hours.
+- Plain UI labels (for example "Read more") may stay in code.
+
+## 2. Folder structure
+
+```
+app/            routes only (page, layout, loading, error)
+src/
+  components/   UI, grouped by feature (layout/, home/, services/, ui/)
+  lib/          GraphQL client, queries/, pure helpers
+  hooks/        custom React hooks
+  types/        TypeScript types
+public/         images and static files
+```
+
+`@/` points to `src/`.
+
+## 3. Code quality
+- Max 200 lines per file. Split into components or helpers when longer.
+- Reuse, don't repeat. Check `src/components` before creating a new component.
+- One component per file; file name = component name.
+- Line 1 of every code file is its path, for example `// src/lib/graphql-client.ts`.
+- Comments: one short line, easy English, explain why and not what.
+- English only in code, comments, file names, commit messages and UI text.
+- Names: `ServiceCard.tsx`, `useMenu.ts`, `formatDate.ts`, `UPPER_SNAKE_CASE` constants.
+- No `any`. Write the type in `src/types/` first; narrow `unknown`.
+- Server Components by default. `"use client"` only for state, effects or event handlers.
+- Tailwind utilities only, no custom class names.
+
+## 4. Data fetching
+- Only `app/**/page.tsx`, `app/layout.tsx` and hooks fetch data, through `src/lib/`.
+- Components receive props and never fetch.
+- One GraphQL wrapper: `src/lib/graphql-client.ts`. No raw `fetch()` elsewhere.
+- Queries live in `src/lib/queries/`, one file per entity. Never inline or duplicate them.
+- Request only the fields the page renders.
+- Aim for 1–2 calls per page. Run independent calls with `Promise.all`.
+- Cache: menus and global content 24 hours, page content 1 hour.
+- Pages stay thin: fetch, then pass to a component.
+
+## 5. Environment variables
+In `.env.local` (never committed):
+
+```
+NEXT_PUBLIC_WP_URL=
+NEXT_PUBLIC_WP_GRAPHQL_URL=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Only `NEXT_PUBLIC_` values are visible in the browser. Secrets never get that prefix.
+
+## 6. Design: match the reference exactly
+- Measure colours, fonts, spacing, radius and buttons from the live reference with devtools and the theme source. Do not approximate.
+- Put tokens in `app/globals.css` as `:root` variables and use them through Tailwind. No hex codes in components.
+- Fonts load through `next/font`, never a `<link>` tag or `@import`.
+- Mobile first. Use the standard Tailwind breakpoints.
+- Images use `next/image` with width and height (or `fill`). Add the WordPress domain to `images.remotePatterns`.
+
+### Tokens (fill in after measuring)
+| Token | Value |
+|---|---|
+| `--color-primary` | TBD |
+| `--color-primary-alt` | TBD |
+| `--color-ink` | TBD |
+| `--color-ink-dark` | TBD |
+| `--color-muted` | TBD |
+| `--color-bg-alt` | TBD |
+| `--color-border` | TBD |
+| Fonts | TBD |
+
+## 7. Loading states (required)
+- Every data route gets `loading.tsx` in the same step as the page.
+- A click must change the page at once; show a skeleton in the same layout as the real content.
+- Never show a blank screen, a lone spinner, an empty placeholder or "nothing found" before data loads.
+- Shared primitives: `src/components/ui/Skeleton.tsx` and `Spinner.tsx` (buttons only).
+- One `<Component>Skeleton.tsx` next to each component, with no props or logic.
+- Skeleton blocks use `role="status"` and `aria-label`; respect reduced motion.
+- Buttons that start a request show a pending label and are disabled.
+- Never add fake delays.
+
+## 8. Accessibility and SEO basics
+- Semantic headings, `alt` text, keyboard access, readable contrast.
+- Page titles and descriptions come from WordPress SEO data.
+
+## 9. Phase 1 (page list to be confirmed by the user)
+
+Status: ⬜ TODO, 🔄 IN PROGRESS, ✅ DONE, ⏸ BLOCKED
+
+| ID | Status | Task |
+|---|---|---|
+| P1-01 | ✅ | Scaffold: Next.js 16, TypeScript, Tailwind 4 |
+| P1-02 | ⬜ | `next.config.ts` image domains and `.env.local` |
+| P1-03 | ⬜ | GraphQL client, queries, types |
+| P1-04 | ⬜ | Header (WP menu, phone number) |
+| P1-05 | ⬜ | Footer (WP content) |
+| P1-06 | ⬜ | Home page |
+| P1-07 | ⬜ | Remaining pages (TBD) |
+| P1-08 | ⬜ | `loading.tsx` and skeletons for every route |
+| P1-09 | ⬜ | Smoke test on desktop and mobile |
+
+Confirm before building: backend URL, WPGraphQL installed, header menu location, page list, design reference.
