@@ -40,7 +40,7 @@ export default function LeafletMap({ settings, latitude, longitude, title, class
     let map: import("leaflet").Map | undefined;
 
     // Leaflet touches `window`, so it loads in the browser only
-    import("leaflet").then((L) => {
+    const start = () => import("leaflet").then((L) => {
       if (cancelled) return;
       map = L.map(element, {
         zoomControl: settings.zoom_control,
@@ -80,8 +80,17 @@ export default function LeafletMap({ settings, latitude, longitude, title, class
       if (settings.show_scale) L.control.scale().addTo(map);
     });
 
+    // Pages with many maps only start the ones that are near the screen
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0]?.isIntersecting) return;
+      observer.disconnect();
+      start();
+    }, { rootMargin: "200px" });
+    observer.observe(element);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
       map?.remove();
     };
   }, [settings, latitude, longitude, zoom]);

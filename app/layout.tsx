@@ -9,6 +9,10 @@ const heading = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-headi
 export const metadata: Metadata = {
   title: "Clarkes Funeral Directors",
   description: "Clarkes Funeral Directors",
+  icons: {
+    icon: { url: "/assets/images/favicon.png", type: "image/png", sizes: "512x512" },
+    apple: "/assets/images/favicon.png",
+  },
 };
 
 // Header and footer live in app/(site)/layout.tsx, so /maintenance can skip them

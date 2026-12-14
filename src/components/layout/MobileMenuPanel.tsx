@@ -15,7 +15,7 @@ const LINK_CLASS =
   "group flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-all duration-300 hover:bg-tint hover:pl-6 motion-reduce:transition-none";
 const ARROW_CLASS = "opacity-0 transition duration-300 group-hover:opacity-100";
 
-export function MobileMenuPanel({ open, items, externalLink, onNavigate }: MobileMenuPanelProps) {
+export function MobileMenuPanel({ open, items, onNavigate }: MobileMenuPanelProps) {
   const pathname = usePathname();
 
   return (

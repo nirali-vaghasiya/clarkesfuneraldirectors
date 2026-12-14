@@ -1,24 +1,25 @@
 // src/lib/queries/maintenance.ts
+import { MAINTENANCE_TAG } from "@/lib/cacheTags";
+import { isPaused, readSaved, saveFailure, saveValue } from "@/lib/maintenanceStore";
 import { wpGet } from "@/lib/wp-client";
 import type { MaintenanceSettings } from "@/types/maintenance";
 
-// Memory cache only (no fetch cache): an on/off switch shows within a minute
-const TTL_SECONDS = 60;
+const FAILURE_PAUSE_MS = 5 * 60 * 1000;
 
-let cached: { at: number; value: MaintenanceSettings | null } | null = null;
-
-// Returns null when WordPress or the route is unavailable: the site then stays open
+// Returns null when WordPress or the route is unavailable: the site then stays open.
+// The answer is kept one week in memory and only changes after /api/revalidate?tag=maintenance
+// (or tag=all). Failures are not kept: we just skip WordPress for 5 minutes.
 export async function getMaintenanceSettings(): Promise<MaintenanceSettings | null> {
-  if (cached && Date.now() - cached.at < TTL_SECONDS * 1000) return cached.value;
-
-  let value: MaintenanceSettings | null = null;
+  const saved = readSaved();
+  if (saved) return saved;
+  if (isPaused(FAILURE_PAUSE_MS)) return null;
   try {
-    value = await wpGet<MaintenanceSettings>("maintenance-settings", {}, 0);
+    // noStore: the fetch cache must not hold an old copy after the memory is cleared
+    const value = await wpGet<MaintenanceSettings>("maintenance-settings", {}, [MAINTENANCE_TAG], true);
+    saveValue(value);
+    return value;
   } catch {
-    // Keep the last known settings if WordPress has a short outage
-    value = cached?.value ?? null;
+    saveFailure();
+    return null;
   }
-
-  cached = { at: Date.now(), value };
-  return value;
 }

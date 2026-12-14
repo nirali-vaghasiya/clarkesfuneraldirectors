@@ -69,6 +69,10 @@ export type EventsPage = {
   today: string;
   week_starts_on: number;
   subscribe_links?: CalendarLink[];
+  // Extras the plugin adds when asked (with_past, neighbours)
+  past?: EventsPage;
+  has_before?: boolean;
+  has_after?: boolean;
 };
 
 export type EventsQuery = {
@@ -81,6 +85,8 @@ export type EventsQuery = {
   category?: string;
   page?: number;
   per_page?: number;
+  with_past?: number;
+  neighbours?: boolean;
 };
 
 // Data one events view needs, picked by `kind`

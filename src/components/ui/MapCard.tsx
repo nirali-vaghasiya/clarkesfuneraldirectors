@@ -1,9 +1,10 @@
 // src/components/ui/MapCard.tsx
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
-import { MapEmbed } from "@/components/ui/MapEmbed";
+import LeafletMap from "@/components/map/LeafletMap";
 import { PinIcon } from "@/components/ui/PinIcon";
 import { mapHref } from "@/lib/map-href";
 import { H3 } from "@/lib/typography";
+import type { MapSettings } from "@/types/map";
 
 interface MapCardProps {
   name: string;
@@ -11,13 +12,14 @@ interface MapCardProps {
   latitude: number;
   longitude: number;
   linkLabel: string;
+  mapSettings: MapSettings;
 }
 
-export function MapCard({ name, address, latitude, longitude, linkLabel }: MapCardProps) {
+export function MapCard({ name, address, latitude, longitude, linkLabel, mapSettings }: MapCardProps) {
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-bg shadow-sm transition duration-300 hover:border-accent-soft hover:shadow-lg">
       {/* Touch screens: the map ignores the finger so the page keeps scrolling */}
-      <MapEmbed latitude={latitude} longitude={longitude} title={name} marker className="h-52 pointer-coarse:pointer-events-none sm:h-60" />
+      <LeafletMap settings={mapSettings} latitude={latitude} longitude={longitude} zoom={16} title={name} className="h-52 pointer-coarse:pointer-events-none sm:h-60" />
       <div className="flex flex-1 flex-col items-center px-4 py-6 text-center sm:px-6">
         <span className="flex size-11 items-center justify-center rounded-full bg-tint text-accent-deep">
           <PinIcon />

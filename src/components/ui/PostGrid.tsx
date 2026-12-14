@@ -1,10 +1,13 @@
 // src/components/ui/PostGrid.tsx
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { PostCard } from "@/components/ui/PostCard";
 import type { Post } from "@/types/news";
 
-export function PostGrid({ posts }: { posts: Post[] }) {
+type PostGridProps = { posts: Post[]; current: number; totalPages: number; basePath: string };
+
+export function PostGrid({ posts, current, totalPages, basePath }: PostGridProps) {
   return (
     <section className="bg-bg-alt py-14 lg:py-24">
       <Container>
@@ -19,6 +22,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
             ))}
           </ul>
         )}
+        <Pagination current={current} total={totalPages} basePath={basePath} />
       </Container>
     </section>
   );

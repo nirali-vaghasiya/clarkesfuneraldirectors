@@ -1,4 +1,5 @@
 // src/lib/queries/map.ts
+import { MAP_TAG, pageTag } from "@/lib/cacheTags";
 import { wpGet } from "@/lib/wp-client";
 import type { MapSettings } from "@/types/map";
 
@@ -25,10 +26,14 @@ const FALLBACK_SETTINGS: MapSettings = {
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
 
-// Map settings are global content: cached for 24 hours
+// Map settings are used by the contact and church directions pages
 export async function getMapSettings(): Promise<MapSettings> {
   try {
-    const settings = await wpGet<MapSettings>("map-settings", {}, 86400);
+    const settings = await wpGet<MapSettings>("map-settings", {}, [
+      MAP_TAG,
+      pageTag("contact-2"),
+      pageTag("church-directions"),
+    ]);
     return settings ?? FALLBACK_SETTINGS;
   } catch {
     return FALLBACK_SETTINGS;

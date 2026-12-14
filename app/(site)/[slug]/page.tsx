@@ -8,24 +8,29 @@ import { RelatedPosts } from "@/components/news/RelatedPosts";
 import { Container } from "@/components/ui/Container";
 import { SubHero } from "@/components/ui/SubHero";
 import { getAdjacentPosts, getRelatedPosts } from "@/lib/post-links";
-import { getNewsPage, SEO_SUFFIX } from "@/lib/queries/news-page";
-import { getPostBySlug, getPostIndex } from "@/lib/queries/posts";
+import { SEO_SUFFIX } from "@/lib/queries/news-page";
+import { getPostSlugs, getPostView } from "@/lib/queries/posts";
 
 export async function generateStaticParams() {
-  const posts = await getPostIndex();
-  return posts.map(({ slug }) => ({ slug }));
+  // A build must not fail when WordPress is down: pages are then made on the first visit
+  try {
+    return (await getPostSlugs()).map((slug) => ({ slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
-  return post ? { title: `${post.title}${SEO_SUFFIX}`, description: post.excerpt || undefined } : {};
+  const view = await getPostView(slug);
+  return view ? { title: `${view.post.title}${SEO_SUFFIX}`, description: view.post.excerpt || undefined } : {};
 }
 
 export default async function PostPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
-  const [post, index, news] = await Promise.all([getPostBySlug(slug), getPostIndex(), getNewsPage()]);
-  if (!post) notFound();
+  const view = await getPostView(slug);
+  if (!view) notFound();
+  const { post, index, news } = view;
 
   // Until the new domain is set, share the address that already works
   const site = process.env.NEXT_PUBLIC_SITE_URL;

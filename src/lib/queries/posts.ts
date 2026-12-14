@@ -1,32 +1,35 @@
 // src/lib/queries/posts.ts
+// One request per page: the clarkes-headless plugin answers /news and /post/{slug} in full.
+import { BLOG_TAG, NEWS_TAG, pageTag } from "@/lib/cacheTags";
 import { toPost, toPostSummary } from "@/lib/map-post";
+import { parseNewsPage } from "@/lib/queries/news-page";
+import { wpGet } from "@/lib/wp-client";
 import { wpFetch } from "@/lib/wp-rest-client";
-import type { Post, PostSummary } from "@/types/news";
-import type { WpPost } from "@/types/wp";
+import type { NewsPageContent, Post, PostSummary } from "@/types/news";
+import type { WpPage, WpPost } from "@/types/wp";
 
-const FULL_FIELDS = {
-  _embed: "author,wp:featuredmedia,wp:term",
-  _fields: "id,slug,date,link,title,content,excerpt,tags,format,_links,_embedded",
-};
+type NewsAnswer = { page: WpPage | null; posts: WpPost[]; total_pages: number };
+type PostAnswer = { post: WpPost; index: WpPost[]; page: WpPage | null };
 
-export async function getPostsByCategory(categorySlug: string): Promise<Post[]> {
-  const [category] = await wpFetch<{ id: number }[]>("categories", { slug: categorySlug, _fields: "id" });
-  if (!category) return [];
-  const posts = await wpFetch<WpPost[]>("posts", { ...FULL_FIELDS, categories: String(category.id), per_page: "100" });
-  return posts.map(toPost);
+export type NewsListing = { page: NewsPageContent; posts: Post[]; totalPages: number };
+export type PostView = { post: Post; index: PostSummary[]; news: NewsPageContent };
+
+// Banner and posts for one page of /news
+export async function getNewsListing(pageNumber: number): Promise<NewsListing> {
+  const answer = await wpGet<NewsAnswer>("news", { page: pageNumber }, [BLOG_TAG, NEWS_TAG]);
+  if (!answer) throw new Error("News API not found. Is the clarkes-headless plugin up to date?");
+  return { page: parseNewsPage(answer.page), posts: answer.posts.map(toPost), totalPages: answer.total_pages };
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const [post] = await wpFetch<WpPost[]>("posts", { ...FULL_FIELDS, slug });
-  return post ? toPost(post) : null;
+// A post, the post list (previous/next, related) and the news banner. Null when there is no such post.
+export async function getPostView(slug: string): Promise<PostView | null> {
+  const answer = await wpGet<PostAnswer>(`post/${encodeURIComponent(slug)}`, {}, [BLOG_TAG, pageTag(slug)]);
+  if (!answer) return null;
+  return { post: toPost(answer.post), index: answer.index.map(toPostSummary), news: parseNewsPage(answer.page) };
 }
 
-// Newest first. Used for previous/next links and related posts (WordPress allows 100 at most)
-export async function getPostIndex(): Promise<PostSummary[]> {
-  const posts = await wpFetch<WpPost[]>("posts", {
-    _embed: "wp:featuredmedia",
-    _fields: "id,slug,date,title,tags,format,_links,_embedded",
-    per_page: "100",
-  });
-  return posts.map(toPostSummary);
+// Only for the build: which post pages to make ahead of time
+export async function getPostSlugs(): Promise<string[]> {
+  const posts = await wpFetch<{ slug: string }[]>("posts", { _fields: "slug", per_page: "100" }, [BLOG_TAG]);
+  return posts.map(({ slug }) => slug);
 }

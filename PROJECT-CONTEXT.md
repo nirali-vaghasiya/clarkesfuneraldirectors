@@ -474,3 +474,67 @@
 ## 2026-12-14 — Empty news message
 - `/news` shows "There are no notices at the moment." when the "News" category has no posts (`ui/EmptyState`). Our wording: user may change it.
 - Checked at 320px with a temporarily empty list (reverted).
+
+## 2026-12-14 — Header/footer on all pages, news pagination
+- `/church-directions`, `/news`, `/blog`, `/funeral-home`, `/history`, `/service-room` and `/[slug]` were outside `app/(site)/`, so they had no header/footer. All moved into `app/(site)/` (URLs unchanged). Checked: header and footer are in the HTML of `/news` and `/church-directions`. Line 1 path comments in moved files still show the old path.
+- `/news` now loads 12 posts per page with numbered pagination (`?page=N`): `ui/Pagination`, `lib/paginationItems.ts`, `wpFetchPaged` (reads `X-WP-TotalPages`), `getPostsByCategory(slug, page)`. Hidden when there is only one page (live has 2 news posts, so it is not visible yet; not tested with 13+ posts). A page past the last one is meant to give not-found (shown with HTTP 200 because of streaming).
+
+## 2026-12-14 — One cache rule: 1 week + tags
+- All WordPress data (`wpGet`, `wpFetch`, `wpFetchPaged`) is cached 1 week through `src/lib/cache.ts` (`wpCache(tags)`; every entry also has tag `wordpress`). Removed: the 1 h, 5 min and 24 h times and the 60 s maintenance memory cache. Tag names: `src/lib/cacheTags.ts`.
+- New `app/api/revalidate/route.ts` (like goldcropnextjs): `?secret=<REVALIDATE_SECRET>` plus `tag=<name>` or `event=<slug>`. Tags: `all`, `home`, `about`, `our-services`, `costs`, `coffin-selection`, `contact-2`, `church-directions`, `blog` (also all post lists), `funeral-home`, `history`, `service-room`, `news`, `events`, a post slug, `map`, `maintenance`. `all=1` and `page=` were removed. Tested on the dev server (all return 200, bad secret 401, no option 400); real clearing not checked in the browser; `&mode=now` clears at once. Pages without a fetch are cleared by path. `REVALIDATE_SECRET=` added empty to `.env`: user must set it (also on the host).
+- `proxy.ts`: in dev it drops the `cache-control: no-cache` header, so a hard reload no longer bypasses the cache; `/api/revalidate` is skipped by the maintenance proxy.
+- Side effects to confirm: events "today" views and the maintenance switch are now stale up to a week until cleared (`tag=maintenance`, `page=events`). The plugin could call the URL on save (backend, not done).
+- Type check: 6 errors in `MapCard`/`MapCardSection`/`church-directions` (`mapSettings`, missing `MapEmbed`) come from other work, not this change. Not tested in the browser.
+
+## 2026-12-14 — Church Directions uses Leaflet
+- `/church-directions`: `MapCard` now uses `LeafletMap` (zoom 16, pin) instead of the OpenStreetMap iframe; the page fetches `getMapSettings()` and passes `mapSettings` through `MapCardSection`. `ui/MapEmbed.tsx` is deleted again (it had been re-created for this page).
+- `LeafletMap` starts a map only when it is near the screen (IntersectionObserver), so the 16 maps do not all load at once.
+- `getMapSettings` cache tags now include `page:church-directions`.
+- Whole-project check: no iframe maps are left in `app/` or `src/` (only the video iframe in `PostMedia`). Home "Church Directions" cards and event venue items are links, not maps.
+- Checked locally: 16 maps with tiles and pins, no horizontal scroll; type check and lint pass. Live `map-settings` route still needs the plugin upload (fallback settings are used until then).
+
+## 2026-12-14 — localhost:3000 loads forever (diagnosis only, no code changed)
+- `http://localhost:3000/` times out (20 s). Cause: the live WordPress host answers TCP on 443 but every HTTP request (`/`, `/wp-json/`, `maintenance-settings`) hangs 20+ s.
+- `proxy.ts` awaits `getMaintenanceSettings()` on every request, and `wpGet` (`src/lib/wp-client.ts`) has no timeout, so each page waits on the stuck backend.
+- Fix proposed (not done): add `AbortSignal.timeout(...)` in `wp-client.ts` / `wp-rest-client.ts` so the proxy fails open. User must also check the WordPress server/hosting.
+- DONE (user asked: ask WordPress less often, 1 week cache everywhere): all WordPress fetches already use the 1-week cache; failures are never cached by fetch, so a down backend was asked on every request. Added 5 s timeout (`AbortSignal.timeout`) in `wp-client.ts` and `wp-rest-client.ts`; `queries/maintenance.ts` now skips WordPress for 5 min after a failure (memory only). Type check passes; home answered in about 0.3 s twice. Backend itself was not re-checked.
+
+## 2026-12-14 — Favicon
+- Coffin icon (512x512 PNG, white on deep green) saved as `public/assets/images/favicon.png`; set as `icons.icon` and `icons.apple` in `app/layout.tsx` metadata.
+- Not checked in the browser: tabs cache favicons, so a hard reload (or a new tab) may be needed. No `.ico` file exists.
+
+## 2026-12-14 — Maintenance switch only changes after cache clear
+- Problem: toggling Maintenance mode in WordPress showed at once, without clearing the cache (the proxy does not use the fetch cache, so every request asked WordPress).
+- Fix: `src/lib/maintenanceStore.ts` keeps the switch in memory (on `globalThis`) for one week; `queries/maintenance.ts` reads it first and fetches with `cache: "no-store"` only when empty (`wpGet` got a `noStore` argument). `/api/revalidate` with `tag=maintenance` or `tag=all` clears it.
+- Checked: type check and lint pass; revalidate returns 200 and the next request refetches. Real ON/OFF toggle not tested (live plugin route not uploaded).
+- Limit: on a multi-instance host (e.g. Vercel) the memory is per instance, so clearing reaches only the instance that gets the call. Hosting is still TBD.
+- All other WordPress data already uses the 1-week fetch cache + tags; no other place found that changes without a clear.
+
+## 2026-12-14 — Hard reload no longer clears the cache (dev)
+- Cause: `next dev` skips the fetch cache when the request has `Cache-Control: no-cache` (hard reload). It reads the original headers, so the old header-drop in `proxy.ts` did nothing.
+- Fix: new `src/lib/wpFetch.ts` (`wpFetchCached`) is the one WordPress fetch. Production uses the Next fetch cache (1 week + tags) as before; dev keeps its own copy on `globalThis`, cleared by tag in `/api/revalidate` (`clearDevCache`). `wp-client.ts` and `wp-rest-client.ts` use it; the dead header code was removed from `proxy.ts`.
+- Checked on dev server: hard-reload requests are as fast as normal ones (about 0.15 s); after `tag=news` the next visit is slow (2 s, refetch). Type check and lint pass. Production behaviour not changed.
+
+## 2026-12-14 — Full audit: queries per page, cache, dynamic (no code changed)
+- Type check passes; lint 0 errors, 5 unused-import warnings (home `page.tsx`, `MobileMenuPanel`, `SubHero`). No raw `fetch()` outside `wpFetch.ts`/`wp-client.ts`; no file over 200 lines; no `any`.
+- WordPress calls per page: static-content pages 0; `/contact-2`, `/church-directions` 1 (map-settings); `/event/[slug]` 1; `/events` month 1, list 1-2, day 3; `/news` 3 (page, category id, posts); `/[slug]` 3 (post, 100-post index with `_embed`, news page). Goal is 1 per page.
+- Cache/dynamic issues found: `/news` (`?page=`) and `/events` (searchParams) render dynamically on every visit; events lists cached 1 week so "upcoming" goes stale; `/[slug]` calls WP for every unknown URL; proxy waits on WP (5 s) on a cold instance; build needs WP up (`generateStaticParams`).
+- Proposed fixes (not done, need user OK): one plugin endpoint each for `/news` and post pages (backend); `/news/page/N` instead of `?page=`; shorter events cache or plugin calling `/api/revalidate` on save.
+
+## 2026-12-14 — Audit fixes (Next.js side)
+- `/news` is static again: page 2+ is `/news/page/[page]` (not `?page=`); shared `components/news/NewsListing`, `lib/queries/newsListing.ts`; `Pagination` builds `/news/page/N`.
+- `/[slug]`: slug is checked against the saved 100-post index first, so unknown URLs no longer call WordPress (a post newer than the index shows after `tag=blog` is cleared); `generateStaticParams` returns `[]` if WordPress is down at build.
+- Events now cached 1 day (`ONE_DAY` in `cache.ts`; `wpCache`/`wpFetchCached`/`wpGet` take optional seconds) so "upcoming" does not go stale for a week. Deviates from the 1-week rule: confirm.
+- Removed the 5 unused imports/props. Type check and lint are clean. Not run: production build, real post pages (WP has no 13+ posts to test pagination).
+- Still open (needs the `clarkes-headless` plugin, local WP folder TBD): one endpoint for `/news` and one for post pages (still 3 calls each); events day view (3 calls) and first list page (2 calls). `/events` stays dynamic (search).
+
+## 2026-12-14 — Reverted two audit fixes (user request)
+- Events cache is 1 week again (no ONE_DAY). `/news` is dynamic again (`?page=`, no `/news/page/N`; `NewsListing` removed). Other fixes (`/[slug]` index check, static params guard, lint) stay. Type check and lint pass.
+
+## 2026-12-14 — Production build + one request per page
+- Production build (before these changes) passed. Routes: static `/`, `/about`, `/blog`, `/church-directions` (1w), `/coffin-selection`, `/contact-2` (1w), `/costs`, `/funeral-home`, `/history`, `/our-services`, `/service-room`, `/_not-found`; SSG `/[slug]` (9 posts, 1w); dynamic `/news`, `/events/[[...view]]`, `/event/[slug]`, `/maintenance`, `/api/revalidate`; Proxy active.
+- Plugin (`F:\Wamp64\www\clarkesfuneraldirectorswp\wp-content\plugins\clarkes-headless`, live copy needs the WHOLE folder re-uploaded):
+  - NEW `includes/posts/class-posts-routes.php`: `GET clarkes/v1/news?page=N` (news page + posts + total_pages) and `GET clarkes/v1/post/{slug}` (post + 100-post index + news page). Same raw shapes as the default REST API (uses `rest_do_request`). Loaded always from `includes/class-clarkes-headless.php`.
+  - NEW `includes/events/class-events-query.php` (the query moved out of `class-events-routes.php`); `/events` now also takes `with_past=N` (returns `past`) and `neighbours=1` with `date` (returns `has_before`, `has_after`).
+- Next.js: `/news` 1 request, post page 1, events list 1, day view 1 (was 3, 3, 2, 3). `queries/posts.ts` (`getNewsListing`, `getPostView`, `getPostSlugs`), `parseNewsPage` in `news-page.ts`; `wpFetchPaged` removed; `/[slug]` no longer checks the index first (an unknown slug now calls WP once, 404 answers are not cached).
+- Tested: PHP lint + the new routes run inside local WordPress (script, plugin not active there; local News category has no posts). Type check and lint pass. NOT tested: the Next pages (live site lacks the new routes until upload; `/news`, posts and events show an error until then). Production build not re-run.

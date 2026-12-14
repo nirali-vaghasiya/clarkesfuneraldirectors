@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Ornament } from "@/components/ui/Ornament";
 import type { ContentImage } from "@/types/home";
-import { BODY, H1 } from "@/lib/typography";
 
 interface SubHeroProps {
   title: string;

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MapCardSection } from "@/components/ui/MapCardSection";
 import { SubHero } from "@/components/ui/SubHero";
 import { getChurchContent } from "@/lib/church-content";
+import { getMapSettings } from "@/lib/queries/map";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle } = await getChurchContent();
@@ -10,12 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ChurchDirectionsPage() {
-  const { hero, linkLabel, items } = await getChurchContent();
+  const [{ hero, linkLabel, items }, mapSettings] = await Promise.all([getChurchContent(), getMapSettings()]);
 
   return (
     <main>
       <SubHero {...hero} />
-      <MapCardSection linkLabel={linkLabel} items={items} />
+      <MapCardSection linkLabel={linkLabel} items={items} mapSettings={mapSettings} />
     </main>
   );
 }

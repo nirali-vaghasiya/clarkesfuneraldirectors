@@ -1,7 +1,5 @@
 // app/page.tsx
 import type { Metadata } from "next";
-import { HomeChurches } from "@/components/home/HomeChurches";
-import { HomeFuneralHome } from "@/components/home/HomeFuneralHome";
 import { HomeHeritage } from "@/components/home/HomeHeritage";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeRibbon } from "@/components/home/HomeRibbon";

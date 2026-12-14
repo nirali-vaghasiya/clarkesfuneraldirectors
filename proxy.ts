@@ -10,9 +10,13 @@ import { getMaintenanceSettings } from "@/lib/queries/maintenance";
 
 const ONE_DAY = 60 * 60 * 24;
 
+function passThrough() {
+  return NextResponse.next();
+}
+
 export async function proxy(request: NextRequest) {
   const settings = await getMaintenanceSettings();
-  if (!settings || !settings.enabled) return NextResponse.next();
+  if (!settings || !settings.enabled) return passThrough();
 
   // A secret link (?key) lets the team see the real site for one day
   const key = settings.direct_access_key;
@@ -30,7 +34,7 @@ export async function proxy(request: NextRequest) {
     userAgent: request.headers.get("user-agent") ?? "",
     hasBypassCookie: request.cookies.has(BYPASS_COOKIE),
   });
-  if (!show) return NextResponse.next();
+  if (!show) return passThrough();
 
   // "Block search engines" in the plugin means a 503 answer
   const response = NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
@@ -43,5 +47,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next.js files, the maintenance page itself and anything with a file extension
-  matcher: ["/((?!_next/static|_next/image|maintenance|.*\\..*).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/revalidate|maintenance|.*\\..*).*)"],
 };

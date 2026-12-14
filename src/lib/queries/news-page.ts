@@ -1,5 +1,4 @@
 // src/lib/queries/news-page.ts
-import { wpFetch } from "@/lib/wp-rest-client";
 import { decodeEntities, htmlToText } from "@/lib/wp-text";
 import type { NewsPageContent } from "@/types/news";
 import type { WpPage } from "@/types/wp";
@@ -8,8 +7,7 @@ import type { WpPage } from "@/types/wp";
 export const SEO_SUFFIX = " – Clarkes Funeral Home | Bailieborough";
 
 // The banner heading, line and photo are read from the "News" page built in WordPress
-export async function getNewsPage(): Promise<NewsPageContent> {
-  const [page] = await wpFetch<WpPage[]>("pages", { slug: "news", _fields: "title,content" });
+export function parseNewsPage(page: WpPage | null): NewsPageContent {
   if (!page) throw new Error("WordPress page 'news' was not found");
 
   const html = page.content.rendered;
