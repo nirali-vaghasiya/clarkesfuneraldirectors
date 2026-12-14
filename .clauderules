@@ -106,14 +106,15 @@ Only `NEXT_PUBLIC_` values are visible in the browser. Secrets never get that pr
 ### Tokens (fill in after measuring)
 | Token | Value |
 |---|---|
-| `--color-primary` | TBD |
-| `--color-primary-alt` | TBD |
-| `--color-ink` | TBD |
-| `--color-ink-dark` | TBD |
-| `--color-muted` | TBD |
-| `--color-bg-alt` | TBD |
-| `--color-border` | TBD |
-| Fonts | TBD |
+| `--color-primary` | #719430 |
+| `--color-primary-alt` | #56751b (deep: #425719) |
+| `--color-accent` | #719430 (on dark: #abc777, text on light: #56751b) |
+| `--color-ink` | #333333 |
+| `--color-ink-dark` | #2c3324 |
+| `--color-muted` | #5f5f5f |
+| `--color-bg-alt` | #f7f8f1 (tint: #edf2e1) |
+| `--color-border` | #e6e6e2 |
+| Fonts | Cormorant Garamond (headings), Open Sans (body) |
 
 ## 7. Loading states (required)
 - Every data route gets `loading.tsx` in the same step as the page.

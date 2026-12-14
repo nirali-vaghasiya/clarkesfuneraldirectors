@@ -48,8 +48,306 @@
 - Tested with a mock API (real local events) on a scratch build: all views, arrows, search, date picker OK. Not yet tested against live WP.
 - Open: unknown routes return HTTP 200 with the not-found page (streaming with `loading.tsx`). Design still default.
 
-## 2026-12-14 � Events: past view like WordPress, calendar menus
+## 2026-12-14 � Events: past view like WordPress, calendar menus
 - List views group events under month headings (weekday + day card). Past view: oldest first on the page, title "15th January 2015 - Now", bottom "Previous/Next Events" nav, "Subscribe to calendar" menu (`CalendarMenu`, client).
 - Single event: "Add to calendar" dropdown (Google Calendar, iCalendar, Outlook 365, Outlook Live).
 - Plugin: new `includes/events/class-events-calendar-links.php`; single event returns `calendar_links` (replaces `calendar`), list returns `subscribe_links`. Loader `class-clarkes-headless.php` updated. Live copy needs re-upload of the whole plugin folder.
 - Checked on a scratch build with a mock API; single event page and live WP not tested yet.
+## 2026-12-14 — Header and footer
+- New header (top bar, sticky logo row, desktop nav, mobile menu below 1024px) and footer in `src/components/layout/`.
+- Colour variables in `app/globals.css`; fonts Lora + Open Sans; token table in `.clauderules` filled in.
+- Content is a temporary copy of the live site in `src/lib/site-content.ts`, because WPGraphQL is not active.
+- `app/page.tsx` is now a small placeholder. Added `.claude/launch.json`.
+- Checked at 320, 768, 1024 and 1280px: no horizontal scroll. Type check and lint pass.
+- Open: activate WPGraphQL; inner pages (menu links return 404); "Maintanence" typo is in WordPress.
+- Next: move header/footer content to GraphQL, then build the home page.
+
+## 2026-12-14 — Header and footer polish
+- Wider container (90rem), smooth scroll, new nav/link hover effects, shared `ButtonLink`, animated mobile menu.
+- Footer redesigned: call panel, quick links, contact icons, back-to-top.
+- New heading "Speak with our family" (`contactTitle` in `site-content.ts`) is our wording, not from WordPress: user to confirm.
+- Next: unchanged (GraphQL content, then home page).
+
+## 2026-12-14 — Home page
+- Built `/`: hero, family heritage band, three service cards (`src/components/home/`), with `app/loading.tsx` skeletons.
+- Content and images copied from the live home page into `src/lib/home-content.ts` until WPGraphQL is active.
+- Links in the live page body point to `localhost/clarkesfuneral_1412` (broken on WordPress): fix in admin before GraphQL is used.
+- Checked at 320, 768, 1280px; type check, lint and build pass. Loading skeleton not seen on screen (content is static).
+- Next: activate WPGraphQL, then inner pages (About, Our Services, Costs, Coffin Selection, Contact).
+
+## 2026-12-14 — Animated footer
+- Footer redesigned: slow moving green background (`FooterBackdrop.tsx`, keyframes in `app/globals.css`), frosted column panel, logo card. Motion is off for "reduce motion".
+- Kept the earlier hand edits (no back-to-top button, no headstone link in the mobile menu).
+- Checked at 320 and 1280px; type check passes. Lint: 1 warning (`externalLink` unused in `MobileMenuPanel.tsx`).
+- Open: headstone link is not in the header below 640px; confirm that is wanted.
+- Next: activate WPGraphQL, then inner pages.
+
+## 2026-12-14 — Stronger footer animation
+- User asked for more visible motion: faster (7s/11s), longer travel, brighter lights, slightly darker column panel for contrast.
+- Type check passes; checked at 1280px only. Same 1 lint warning (`MobileMenuPanel.tsx`).
+
+## 2026-12-14 — Richer home page and footer waves
+- Home: zooming hero, contact cards, 1928 history section, three cards, service list, funeral home photos, scroll reveal.
+- New text and 3 photos come from the live About and Our Services pages (in `home-content.ts`); some text is shortened. "Call us" / "Where to find us" are UI labels.
+- Footer background: flowing SVG waves (`ui/Wave.tsx`) replace the blurred lights. Motion is off for "reduce motion".
+- Checked at 320 and 1280px. Same 1 lint warning (`MobileMenuPanel.tsx`).
+- Next: user review, then activate WPGraphQL and build inner pages.
+
+## 2026-12-14 — Waves removed
+- User did not want the waves: removed from footer and service list, `ui/Wave.tsx` deleted. Footer keeps the sliding gradient only.
+
+## 2026-12-14 — Premium redesign
+- User allowed a colour change: forest green, ivory and gold; headings now Cormorant Garamond. No longer an exact match of the live colours.
+- Home sections and footer redesigned (photo collage, overlapping service cards, editorial service list, framed gallery).
+- New headings written by us, to be confirmed: "Family funeral directors since 1928", "Our Family", "How we help", "Here for your family", "What we arrange".
+- Checked at 320, 1024 and 1280px; type check passes; 1 old lint warning.
+- Next: user review, then WPGraphQL and inner pages.
+
+## 2026-12-14 — Old green, less of it
+- User wants the live-site green back but the page must not look very green. Gold removed; green is only an accent; large areas are white, light grey or charcoal.
+- Type check passes; checked at 1280px only.
+
+## 2026-12-14 — Light design with motion
+- User: page looked black, wanted it attractive and animated. Hero is now light with a framed photo; moving service ribbon; numbered service cards; light footer with a green call card.
+- Removed `HomeQuickInfo`, `QuickInfoCard`, its skeleton and `FooterBackdrop` (phone is now on the hero photo).
+- Type check passes; same 1 lint warning. Checked at 320 and 1280px.
+- Next: user review, then WPGraphQL and inner pages.
+
+## 2026-12-14 — Home changes
+- Removed the "Our Service" list (the moving ribbon still shows those services). Hero is a full-width photo with a light panel.
+- "Our Family" is now a timeline (1928, 1968, 2002, 2013), wording taken from the live About page.
+- Softer card hover; gradient circles in the footer call card. Added `@source "../src"` after the dev server served old CSS.
+- Checked at 320 and 1280px; type check and build pass; 1 old lint warning.
+
+## 2026-12-14 — Second redesign of home sections
+- Fixed: card hover hid the link. Service cards are now wide photo + text rows, swapping sides.
+- Hero: clear full-width photo with a text panel overlapping below it.
+- Our Family: large photo on the left (candle and flowers, from WordPress uploads), text and four dates on the right.
+- Checked at 320 and 1280px; type check and build pass; 1 old lint warning.
+
+## 2026-12-14 — Footer call card
+- Hard-edged circles replaced by a soft glow (FooterGlow). Checked at 320 and 1280px.
+
+## 2026-12-14 — Service cards grid
+- "Here for your family" is now three equal cards in a grid (one column below 1024px). Less space before Funeral Home.
+
+## 2026-12-14 — Funeral Home section
+- One white panel: text and button on the left, photo collage on the right (stacked below 1024px). Checked at 320 and 1280px; build passes.
+
+## 2026-12-14 — Call card redesign
+- Photo (wheat, from WordPress uploads) fading into a deep green panel, with a large tap-to-call bar. FooterGlow removed. Checked at 320 and 1280px; build passes.
+
+## 2026-12-14 — Funeral Home collage, call card restored
+- Call card back to green with soft glow. Funeral Home: large text on the left, three framed photos laid as overlapping prints. Checked at 320 and 1280px.
+
+## 2026-12-14 — Funeral Home: photo row layout
+- Heading and story side by side, then three photos in one wide row; hover widens one. Stacked below 1024px. Checked at 320 and 1280px; build passes.
+
+## 2026-12-14 — Hero redesign
+- Full photo with large white text on a soft green fade (no white box); added a "ghost" button style. Below 1024px the photo sits above the text. Checked at 320, 1024 and 1280px.
+
+## 2026-12-14 — Hero without overlay
+- Overlay removed (user disliked it). Clear full-width photo, centred text below. "ghost" button removed.
+
+## 2026-12-14 — Hero content on the photo
+- User chose content on the photo. No overlay: a low white bar over the driveway (below the photo under 1024px).
+
+## 2026-12-14 — Hero text on the left, no box
+- White bar removed; white text sits on the left of the photo with a text shadow (no overlay). Under 1024px the text is below the photo on deep green. Checked at 320 and 1280px; build passes.
+
+## 2026-12-14 — Hero neutral overlay
+- Soft grey (not green) fade behind the hero text; grey panel under 1024px.
+
+## 2026-12-14 — Hero overlay colour
+- Overlay is now a deep evening blue (new token --color-overlay), not grey or green.
+
+## 2026-12-14 — Hero overlay uses site colour
+- Blue removed (not a site colour). Overlay now uses --color-ink-dark. Rule: use only the live site colours.
+
+## 2026-12-14 — Hero overlay black
+- User asked for a black (#000) overlay.
+
+## 2026-12-14 — Scroll animations
+- User liked the home design and asked for animation: staggered hero text; sections slide/pop in on scroll (Reveal has from/step). CSS only, off with reduced motion.
+
+## 2026-12-14 — Continuous motion instead of scroll
+- User wants motion that runs all the time, not on scroll. Reveal removed; slow photo zoom, floating cards, moving timeline lines. Off with reduced motion.
+
+## 2026-12-14 — Background animation
+- Removed photo/card/line motion. Added MovingBackground (drifting soft colour) behind Our Family text, services and Funeral Home.
+
+## 2026-12-14 — Background animation only in How we help
+- MovingBackground removed from Our Family and Funeral Home.
+
+## 2026-12-14 — How we help circles
+- Two small soft circles (top left, bottom right) that grow and shrink.
+
+## 2026-12-14 — Home spacing
+- One rhythm: 56px mobile, 96px desktop between sections; white sections no longer stack padding.
+
+## 2026-12-14 — How we help half circles
+- Circles are larger and centred on the screen edges, so only half shows.
+
+## 2026-12-14 — Lighter circles
+- How we help circle colour made lighter.
+
+## 2026-12-14 — Funeral Home background
+- Soft tint gradient with faint dots in two corners; section has its own padding again.
+
+## 2026-12-14 — Funeral Home background
+- Soft tint gradient with faint dots in two corners.
+
+## 2026-12-14 — Circles lighter again
+- How we help circle colour reduced further.
+
+## 2026-12-14 — Funeral Home cursor dots
+- Dots follow the cursor (DotSpotlight, client component). Touch screens keep the corner dots.
+
+## 2026-12-14 — Smoother cursor dots
+- Dots glide after the cursor with a soft light and fade in/out.
+
+## 2026-12-14 — Church Directions section
+- New home section (HomeChurches) with the 16 churches and map links from the live page. Heading text is ours; confirm it and the corrected church names.
+
+## 2026-12-14 — About page
+- Built `/about` with `loading.tsx` and skeletons (`src/components/about/`, `src/lib/about-content.ts`), in the home page style.
+- Text is word for word from the live About page, with no added headings or buttons. Alt text is ours where the live images have none.
+- Typos kept, to fix in WordPress: "a, non-denominational", "is too give", "1928 .", "funeral Service".
+- Hero photo (`P6300013.jpg`) is only 480x360 and looks soft on wide screens: ask for a larger one.
+- Checked at 320, 768, 1024 and 1280px, no horizontal scroll; type check passes; 3 lint warnings in older files. Loading skeleton not seen on screen; production build not run.
+- Next: user review, then the other inner pages and WPGraphQL.
+
+## 2026-12-14 — About page polish
+- Intro: larger photo with an offset tint panel; on phones the text comes before the photo. Service Room split into three paragraphs (same words), box removed below 640px.
+- Photos are taller on phones (intro and funeral home; `FuneralPhotos` is shared with the home page).
+- Checked at 320, 375 and 1440px (mobile menu too), no horizontal scroll; type check passes; 3 old lint warnings.
+- Next: user review.
+
+## 2026-12-14 — Service Room redesign
+- Service Room is now a centred heading with three numbered cards (one per paragraph, same words), stacked below 1024px. `SectionHeading` eyebrow is now optional.
+- Checked at 320 and 1440px; type check passes; 3 old lint warnings.
+- Next: user review.
+
+## 2026-12-14 — Shared section components
+- Repeated designs moved to `src/components/ui/`: `PhotoStorySection` (+ skeleton, used by home Funeral Home and About), `PhotoRow`, `StoryText`, `Paragraphs`, `NumberBadge`; `SectionHeading` was already shared. Use these on new pages.
+- Home and About heroes are still separate (different layouts).
+- Desktop section sizes on `/about` are unchanged; type check passes; 320px has no horizontal scroll. Home `PhotoStorySection` is commented out in `app/page.tsx`, so not seen on screen.
+
+## 2026-12-14 — About top two sections
+- Hero: dark ink background, text left, photo framed near its real size (sharp; no stretched half-photo or fade). Stacked below 1024px.
+- About Us intro: centred heading, two text columns, then photo and accreditation card side by side. Replaces the offset-panel layout.
+- Checked at 320, 1024 and 1440px; type check passes; 3 old lint warnings.
+- Next: user review.
+
+## 2026-12-14 — Shared page hero
+- User wants the About hero like the home hero. New `ui/PageHero` (+ skeleton) is used by both; the framed-photo About hero is removed. Use `PageHero` on new pages.
+- `P6300013.jpg` is 480x360, so it is soft at full width: needs a larger photo.
+- Checked at 320 and 1440px; type check passes; 3 old lint warnings.
+
+## 2026-12-14 — Short sub hero
+- Replaces the full-width About hero (too tall, photo blurred). New `ui/SubHero` (+ skeleton) for inner pages: 384px tall on desktop, photo on the right at about 544px so it stays sharp. No zoom.
+- `PageHero` removed; `HomeHero` is as before.
+- Checked at 320, 768 and 1440px; type check passes; 3 old lint warnings.
+
+## 2026-12-14 — Sub hero full background
+- User chose a full-width background photo in `SubHero` (same short height), accepting softness. Black fade behind the text.
+- The 480px photo is soft on wide screens and the wheels are cropped at 1440px: a 1500px+ photo would fix the softness.
+- Checked at 320 and 1440px; type check passes; 3 old lint warnings.
+
+## 2026-12-14 — Intro title
+- Second section title on `/about` changed from "About Us" to "Clarkes Funeral Home" (our choice; user gave no wording, so confirm).
+- Checked the whole page at 320px: no horizontal scroll, no cut-off text.
+
+## 2026-12-14 — Intro title chosen
+- User chose "Our Family Since 1928" for the second section on `/about` (not a live heading). Checked at 320px; type check passes.
+
+## 2026-12-14 — Our Services page
+- Built `/our-services` with `loading.tsx` and skeletons (`src/components/services/`, `src/lib/services-content.ts`). Live content only, word for word; no added headings, buttons or sections.
+- New shared components: `ui/CheckList`, `ui/QuestionList`. `SubHero` text is now optional.
+- Typos kept, to fix in WordPress: "apointment", "alter servers", "Pre paid Funerals Plans", comma at the end of the death certificate answer.
+- Checked at 320, 768 and 1280px, no horizontal scroll; type check passes; 3 old lint warnings. Production build not run.
+- Next: user review, then Costs, Coffin Selection, Contact and WPGraphQL.
+
+## 2026-12-14 — Service list redesign
+- After a conversation rewind, `/our-services` was already on disk; content matches the live page.
+- "Our Service" list is now numbered tiles (`ui/NumberedTiles`, replaces `CheckList`): 1 column on phones, 2 from 640px, 4 from 1280px. Repatriation note is a full-width green band.
+- Checked at 320 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings.
+- Next: user review, then Costs, Coffin Selection, Contact.
+
+## 2026-12-14 — Compact service list
+- User found the service cards too long. Now one panel: green block with heading and repatriation note, two-column divided list (`ui/DividedList`, replaces `NumberedTiles`). Section is 810px at 1440px, 1748px at 320px.
+- Checked at 320 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings.
+- Next: user review, then Costs, Coffin Selection, Contact.
+
+## 2026-12-14 — Service section, ruled grid
+- Replaces the panel list: `ui/RuledGrid` (replaces `DividedList`). Short entries in a ruled grid (1/2/3/4 columns), the four long ones (over 80 characters) in a tinted row, repatriation note as a green band, all in one frame. Long entries therefore show after the short ones.
+- Checked at 320, 1024 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings.
+- Next: user review, then Costs, Coffin Selection, Contact.
+
+## 2026-12-14 — Service section without boxes
+- User does not want boxes or cards here. Now open text: short entries flow centred with small diamonds (`ui/FlowList`, replaces `RuledGrid`), four long ones as plain columns, note as centred italic.
+- Section is 798px at 1440px and 1626px at 320px (shortest so far). No horizontal scroll; type check passes.
+- Next: user review, then Costs, Coffin Selection, Contact.
+
+## 2026-12-14 — Service section with photo
+- User asked for a photo on one side. Candle-and-flowers photo (same as home "Our Family", not on the live Our Services page) fills the left half, repatriation note on it; services on the right with no boxes (`services/ServicePhoto`, `ui/MarkedList`, replaces `FlowList`).
+- Checked at 320, 1024 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings.
+- Next: user review, then Costs, Coffin Selection, Contact.
+
+## 2026-12-14 — Costs page checked
+- `/costs` (with `loading.tsx` and skeletons, `src/components/costs/`, `src/lib/costs-content.ts`) was already on disk; text matches the live page word for word.
+- Fixed: the † footnote now sits after the first benefit with the terms as a tooltip, as on live (the terms were shown as extra text). Skeleton now shows four cards.
+- Not copied: the live sidebar links (Coffin Selection, Costs, Contact); the header already has them. The footer heading "Speak with our family" is still our wording.
+- Typos kept, to fix in WordPress: "2. DISBURSEMENTS,", "member of a participating member", "directors charges", double spaces.
+- Checked at 320, 768 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings. Production build not run.
+- Next: user review, then Coffin Selection, Contact and WPGraphQL.
+
+## 2026-12-14 — Costs: two sections redesigned
+- User did not like the charges cards or the disbursements layout.
+- Charges: heading, intro and price on the left, numbered step list on the right (`ui/NumberedSteps`).
+- Disbursements: centred heading and text, ruled list in 1/2/3 columns (`ui/RuledList`), one appointment banner. Live shows the appointment line twice; it is now shown once (user to confirm).
+- The "1." and "2." are no longer in the two titles in `costs-content.ts` (edited outside this session); kept as is.
+- Checked at 320 and 1440px, no horizontal scroll; type check passes; 3 old lint warnings.
+
+## 2026-12-14 — Appointment block redesigned
+- User wanted something different from the green banner. `ui/CallBanner` is now open and centred: ringed phone icon, line of text, large tappable number.
+- Checked at 320 and 1440px, no horizontal scroll; type check passes.
+
+## 2026-12-14 — Appointment card
+- User asked to improve it further. `ui/CallBanner` is now a centred white card: phone badge on the top edge, soft corner glows, divider and a large number button.
+- Checked at 320 and 1440px, no horizontal scroll; type check passes.
+
+## 2026-12-14 — Appointment ticket
+- User asked for something unique. `ui/CallBanner` is now a ticket-style appointment card: green stub with phone, perforation with real cut-outs (CSS mask), text and number. Stacks below 768px.
+- Checked at 320 and 1440px; type check passes.
+
+## 2026-12-14 — Appointment line without a box
+- User did not like the ticket and asked for no box. `ui/CallBanner` is now open: ringed phone icon, text, thin rule, number; one row from 1024px, stacked below.
+
+## 2026-12-14 — Appointment line refined
+- `ui/CallBanner`: still no box; centred with fading rules beside a ringing phone icon (`--animate-ring` in `globals.css`, off with reduced motion), italic line, large number with a highlight.
+
+## 2026-12-14 — Appointment line made minimal
+- User found the lined, highlighted version poor. `ui/CallBanner` is now just the sentence and the tappable number with a small phone icon. The `ring` animation was removed from `globals.css`.
+
+## 2026-12-14 — Appointment line, middle ground
+- The minimal version looked too plain. `ui/CallBanner` now uses the site's own pieces: `Ornament`, serif line and the pill `ButtonLink` with the number. No box.
+
+## 2026-12-14 — Coffin Selection page
+- Built `/coffin-selection` with `loading.tsx` (`src/lib/coffin-content.ts`): live hero line, 11 coffins and the showroom sentence only.
+- New shared gallery components in `ui/`: `GallerySection` (+ skeleton), `PhotoGallery`, `GalleryCard`, `Lightbox`, `LightboxThumbs`, `ChevronIcon`; `hooks/useSwipe.ts`. Click opens a full-screen gallery (arrows, keys, swipe, thumbnails).
+- Eight coffin photos are only 300x300, so they are soft when enlarged: larger originals would fix it.
+- Checked at 320, 640x320 and 1280px, no horizontal scroll; type check and build pass; 3 old lint warnings. Loading skeleton not seen on screen.
+- A `next dev` server from another chat served old CSS after an edit (sideways-phone photo fit); restart it. The production CSS is correct.
+- Next: user review, then Contact and WPGraphQL.
+
+## 2026-12-14 — Contact page
+- Built `/contact-2` with `loading.tsx` (`src/lib/contact-content.ts`): live heading, line, address, phone and map only. No form on the live page.
+- New shared components in `ui/`: `ContactSection` (+ skeleton), `InfoBlock`, `MapEmbed`; `SectionHeading` now takes `subtitle` and `as`.
+- Map is an OpenStreetMap iframe with no marker (live has none). Live shows the map above the heading; here the heading is first.
+- Checked at 320 and 1280px, no horizontal scroll; type check passes; 3 old lint warnings. Production build and loading skeleton not checked.
+- Next: user review, then WPGraphQL.
+
+## 2026-12-14 — Gitignore check
+- The four rule and context files are already in `.gitignore`, but git still tracks them.
+- Next: user to run `git rm --cached` on them and commit.
