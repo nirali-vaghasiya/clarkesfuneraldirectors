@@ -1,39 +1,29 @@
 // app/page.tsx
-const links = [
-  { label: "Documentation", href: "https://nextjs.org/docs" },
-  { label: "Learn Next.js", href: "https://nextjs.org/learn" },
-];
+import type { Metadata } from "next";
+import { HomeChurches } from "@/components/home/HomeChurches";
+import { HomeFuneralHome } from "@/components/home/HomeFuneralHome";
+import { HomeHeritage } from "@/components/home/HomeHeritage";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomeRibbon } from "@/components/home/HomeRibbon";
+import { HomeServices } from "@/components/home/HomeServices";
+import { getHomeContent } from "@/lib/home-content";
 
-export default function Home() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { seoTitle } = await getHomeContent();
+  return { title: seoTitle };
+}
+
+export default async function Home() {
+  const home = await getHomeContent();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black">
-        <p className="text-xl font-bold tracking-tight text-black dark:text-zinc-50">
-          NEXT.js
-        </p>
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Read the Next.js documentation or follow the Learn course to get
-            started.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              className="flex h-12 w-40 items-center justify-center rounded-full border border-black/10 text-black transition-colors hover:bg-black/5 dark:border-white/15 dark:text-zinc-50 dark:hover:bg-white/10"
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </main>
-    </div>
+    <main>
+      <HomeHero hero={home.hero} />
+      <HomeRibbon items={home.serviceList.items} />
+      <HomeHeritage heritage={home.heritage} />
+      <HomeServices heading={home.servicesHeading} services={home.services} />
+      {/* <HomeFuneralHome funeralHome={home.funeralHome} /> */}
+      {/* <HomeChurches churches={home.churches} /> */}
+    </main>
   );
 }

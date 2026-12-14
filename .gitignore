@@ -30,3 +30,9 @@ next-env.d.ts
 
 # lock file
 package-lock.json
+
+# internal rule and context files
+PROJECT-CONTEXT.md
+CLAUDE.md
+AGENTS.md
+.clauderules

@@ -1,10 +1,135 @@
 /* app/globals.css */
 @import "tailwindcss";
+@source "../src";
+
+/* Green from the live site as an accent, neutrals for the large areas */
+:root {
+  --color-primary: #719430;
+  --color-primary-alt: #56751b;
+  --color-primary-deep: #425719;
+  --color-accent: #719430;
+  --color-accent-soft: #abc777;
+  --color-accent-deep: #56751b;
+  --color-on-deep: #dededc;
+  --color-tint: #edf2e1;
+  --color-ink: #333333;
+  --color-ink-dark: #2c3324;
+  --color-muted: #5f5f5f;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f7f8f1;
+  --color-border: #e6e6e2;
+}
+
+/* Makes the variables available as Tailwind utilities, e.g. bg-primary */
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-alt: var(--color-primary-alt);
+  --color-primary-deep: var(--color-primary-deep);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-deep: var(--color-accent-deep);
+  --color-on-deep: var(--color-on-deep);
+  --color-tint: var(--color-tint);
+  --color-ink: var(--color-ink);
+  --color-ink-dark: var(--color-ink-dark);
+  --color-muted: var(--color-muted);
+  --color-bg: var(--color-bg);
+  --color-bg-alt: var(--color-bg-alt);
+  --color-border: var(--color-border);
+  --font-sans: var(--font-open-sans), Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-heading), Georgia, serif;
+}
+
+/* Page and footer motion */
+@theme {
+  --animate-aurora: aurora 9s ease-in-out infinite alternate;
+  --animate-zoom: zoom 20s ease-in-out infinite alternate;
+  --animate-rise: rise 0.9s ease-out both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-grow: grow 4s ease-in-out infinite alternate;
+
+  @keyframes grow {
+    from {
+      transform: scale(0.75);
+    }
+    to {
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+
+  /* The list is doubled, so half the width loops with no jump */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes aurora {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes zoom {
+    to {
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+}
 
 /* Kept in the base layer so Tailwind utilities can override it */
 @layer base {
-  body {
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.5;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 600;
   }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Registered as lengths so the cursor position can glide with a transition */
+@property --spot-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --spot-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
