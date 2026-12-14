@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export function SubHeroSkeleton() {
   return (
-    <div role="status" aria-label="Loading page heading" className="flex min-h-80 items-end md:h-80 md:items-center lg:h-96">
-      <Container className="pt-28 pb-8 md:py-0">
-        <Skeleton className="h-40 rounded-3xl md:max-w-md lg:max-w-lg" />
+    <div role="status" aria-label="Loading page heading" className="flex min-h-72 items-center justify-center md:h-80 lg:h-96">
+      <Container className="py-14">
+        <Skeleton className="mx-auto h-32 max-w-lg rounded-3xl" />
       </Container>
     </div>
   );

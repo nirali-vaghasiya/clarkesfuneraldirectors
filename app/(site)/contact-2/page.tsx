@@ -1,7 +1,9 @@
 // app/contact-2/page.tsx
 import type { Metadata } from "next";
+import { SubHero } from "@/components/ui/SubHero";
 import { ContactSection } from "@/components/ui/ContactSection";
 import { getContactContent } from "@/lib/contact-content";
+import { getMapSettings } from "@/lib/queries/map";
 import { getSiteContent } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,11 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [contact, site] = await Promise.all([getContactContent(), getSiteContent()]);
+  const [contact, site, mapSettings] = await Promise.all([
+    getContactContent(),
+    getSiteContent(),
+    getMapSettings(),
+  ]);
 
   return (
     <main>
-      <ContactSection contact={contact} site={site} />
+      <SubHero {...contact.hero} imagePosition="object-[center_72%]" />
+      <ContactSection contact={contact} site={site} mapSettings={mapSettings} />
     </main>
   );
 }

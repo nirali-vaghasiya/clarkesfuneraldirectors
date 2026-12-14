@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { monthShort } from "@/lib/calendar";
 import { monthUrl } from "@/lib/events-routes";
+import styles from "./EventsMenus.module.css";
 
 type Props = { value: string; today: string; search: string; onPick: () => void };
 
@@ -15,17 +16,17 @@ export default function MonthPickerPanel({ value, today, search, onPick }: Props
   const [year, setYear] = useState(Number(value.slice(0, 4)));
 
   return (
-    <div role="dialog" aria-label="Choose a month" className="absolute left-0 z-10 mt-2 w-72 border bg-white p-3">
-      <div className="flex items-center justify-between">
-        <button type="button" aria-label="Previous year" onClick={() => setYear(year - 1)}>
+    <div role="dialog" aria-label="Choose a month" className={styles.panel}>
+      <div className={styles.panelHead}>
+        <button type="button" className={styles.step} aria-label="Previous year" onClick={() => setYear(year - 1)}>
           &lsaquo;
         </button>
         <span>{year}</span>
-        <button type="button" aria-label="Next year" onClick={() => setYear(year + 1)}>
+        <button type="button" className={styles.step} aria-label="Next year" onClick={() => setYear(year + 1)}>
           &rsaquo;
         </button>
       </div>
-      <ul className="mt-2 grid grid-cols-4 gap-1 text-center text-sm">
+      <ul className={styles.months}>
         {MONTHS.map((mm) => {
           const month = `${year}-${mm}`;
           return (
@@ -34,9 +35,13 @@ export default function MonthPickerPanel({ value, today, search, onPick }: Props
                 href={monthUrl(month, search)}
                 onClick={onPick}
                 aria-current={month === today.slice(0, 7) ? "date" : undefined}
-                className={`block py-2 ${month === value ? "bg-gray-200" : ""} ${
-                  month === today.slice(0, 7) ? "font-bold" : ""
-                }`}
+                className={[
+                  styles.cell,
+                  month === today.slice(0, 7) && styles.cellToday,
+                  month === value && styles.cellSelected,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               >
                 {monthShort(month)}
               </Link>

@@ -2,6 +2,7 @@
 import { formatMonth } from "@/lib/calendar";
 import type { EventSummary } from "@/types/events";
 import EventCard from "./EventCard";
+import styles from "./EventList.module.css";
 
 type Props = { events: EventSummary[]; groupByMonth?: boolean };
 
@@ -20,7 +21,7 @@ function groupMonths(events: EventSummary[]) {
 export default function EventList({ events, groupByMonth = false }: Props) {
   if (!groupByMonth) {
     return (
-      <div className="divide-y">
+      <div className={styles.list}>
         {events.map((event) => (
           <EventCard key={event.id} event={event} />
         ))}
@@ -31,10 +32,10 @@ export default function EventList({ events, groupByMonth = false }: Props) {
   return (
     <div>
       {groupMonths(events).map((group) => (
-        <section key={group.month} className="mt-8">
-          <h2 className="flex items-center gap-4 text-sm">
+        <section key={group.month} className={styles.month}>
+          <h2 className={styles.monthHeading}>
             <span>{formatMonth(group.month)}</span>
-            <span aria-hidden="true" className="h-px flex-1 bg-gray-300" />
+            <span aria-hidden="true" className={styles.rule} />
           </h2>
           {group.events.map((event) => (
             <EventCard key={event.id} event={event} dateStyle="weekday" />

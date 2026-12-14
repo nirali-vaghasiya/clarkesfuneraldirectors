@@ -1,0 +1,137 @@
+/* src/components/events/EventList.module.css */
+/* Month headings and event cards */
+.month {
+  margin-top: 2.5rem;
+}
+
+.monthHeading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.5rem;
+  color: var(--color-ink-dark);
+}
+
+.rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--color-accent), transparent);
+}
+
+.list {
+  margin-top: 1rem;
+}
+
+.card {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgb(44 51 36 / 0.1);
+}
+
+.date {
+  flex-shrink: 0;
+  width: 4.25rem;
+  padding: 0.6rem 0;
+  text-align: center;
+  color: var(--color-primary-deep);
+  background: var(--color-tint);
+  border-radius: 0.5rem;
+  align-self: flex-start;
+}
+
+.dateSmall {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dateDay {
+  display: block;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.schedule {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent-deep);
+}
+
+.title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.title a {
+  color: var(--color-ink-dark);
+  text-decoration: none;
+}
+
+.title a:hover {
+  color: var(--color-primary-alt);
+}
+
+.venue {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.excerpt {
+  margin: 0.75rem 0 0;
+  color: var(--color-ink);
+}
+
+.image {
+  display: none;
+  flex-shrink: 0;
+  width: 30%;
+  align-self: flex-start;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.past {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .image {
+    display: block;
+  }
+  .card {
+    gap: 1.5rem;
+  }
+}

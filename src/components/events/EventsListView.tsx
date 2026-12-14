@@ -2,6 +2,7 @@
 import type { EventsViewData } from "@/types/events";
 import EventList from "./EventList";
 import EventsEmptyMessage from "./EventsEmptyMessage";
+import styles from "./EventsPage.module.css";
 
 type Props = { data: Extract<EventsViewData, { kind: "list" }>; search: string };
 
@@ -25,7 +26,7 @@ export default function EventsListView({ data, search }: Props) {
       <EventsEmptyMessage message={message} />
       {mode === "upcoming" && past && past.items.length > 0 && (
         <>
-          <h2 className="mt-8 text-2xl font-bold">Latest Past Events</h2>
+          <h2 className={styles.pastTitle}>Latest Past Events</h2>
           <EventList events={past.items} />
         </>
       )}

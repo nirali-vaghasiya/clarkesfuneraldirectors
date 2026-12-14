@@ -1,0 +1,148 @@
+/* src/components/events/EventSingle.module.css */
+/* Single event page, details box and loading skeletons */
+.past {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  color: var(--color-muted);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.layout {
+  display: grid;
+  gap: 2rem;
+}
+
+.article {
+  min-width: 0;
+}
+
+.when {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent-deep);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.content {
+  margin-top: 1.5rem;
+  line-height: 1.8;
+}
+
+.content a {
+  color: var(--color-primary-alt);
+}
+
+.content h2,
+.content h3 {
+  font-family: var(--font-heading), Georgia, serif;
+  color: var(--color-ink-dark);
+}
+
+.actions {
+  margin-top: 2rem;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 2rem;
+  font-weight: 600;
+  color: var(--color-primary-deep);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.box {
+  align-self: start;
+  padding: 1.5rem;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+.box section + section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.boxHeading {
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--color-ink-dark);
+}
+
+.box dl {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+.box dt {
+  margin-top: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-accent-deep);
+}
+
+.box dd {
+  margin: 0.15rem 0 0;
+}
+
+.box a {
+  color: var(--color-primary-alt);
+  word-break: break-all;
+}
+
+.box p {
+  margin: 0.25rem 0 0;
+}
+
+.details {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.skel {
+  background: var(--color-tint);
+  animation: pulse 1.6s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .box {
+    position: sticky;
+    /* Stays below the sticky site header while the article scrolls */
+    top: 8rem;
+  }
+  .layout {
+    grid-template-columns: 1fr 2fr;
+  }
+}

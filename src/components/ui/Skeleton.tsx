@@ -1,12 +1,9 @@
 // src/components/ui/Skeleton.tsx
 type Props = { className?: string; label?: string };
 
-export default function Skeleton({ className = "", label = "Loading" }: Props) {
-  return (
-    <div
-      role="status"
-      aria-label={label}
-      className={`bg-gray-200 motion-safe:animate-pulse ${className}`}
-    />
-  );
+export function Skeleton({ className = "", label = "Loading" }: Props) {
+  return <div role="status" aria-label={label} className={`bg-tint motion-safe:animate-pulse ${className}`} />;
 }
+
+// Default export too, so both import styles work
+export default Skeleton;

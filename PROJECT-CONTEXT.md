@@ -48,11 +48,12 @@
 - Tested with a mock API (real local events) on a scratch build: all views, arrows, search, date picker OK. Not yet tested against live WP.
 - Open: unknown routes return HTTP 200 with the not-found page (streaming with `loading.tsx`). Design still default.
 
-## 2026-12-14 � Events: past view like WordPress, calendar menus
+## 2026-12-14 — Events: past view like WordPress, calendar menus
 - List views group events under month headings (weekday + day card). Past view: oldest first on the page, title "15th January 2015 - Now", bottom "Previous/Next Events" nav, "Subscribe to calendar" menu (`CalendarMenu`, client).
 - Single event: "Add to calendar" dropdown (Google Calendar, iCalendar, Outlook 365, Outlook Live).
 - Plugin: new `includes/events/class-events-calendar-links.php`; single event returns `calendar_links` (replaces `calendar`), list returns `subscribe_links`. Loader `class-clarkes-headless.php` updated. Live copy needs re-upload of the whole plugin folder.
 - Checked on a scratch build with a mock API; single event page and live WP not tested yet.
+
 ## 2026-12-14 — Header and footer
 - New header (top bar, sticky logo row, desktop nav, mobile menu below 1024px) and footer in `src/components/layout/`.
 - Colour variables in `app/globals.css`; fonts Lora + Open Sans; token table in `.clauderules` filled in.
@@ -351,3 +352,69 @@
 ## 2026-12-14 — Gitignore check
 - The four rule and context files are already in `.gitignore`, but git still tracks them.
 - Next: user to run `git rm --cached` on them and commit.
+
+## 2026-12-14 — Events: month bars, tabs keep the date, day view, rules check
+- Month view: multi-day events are bars across the week (`lib/monthLayout.ts`, `MonthEventBar`) with a hover card; month title opens a 12-month picker with year arrows (`MonthPickerPanel`).
+- Tabs List/Month/Day keep the chosen date. A date before today lists past events before it (`eventDisplay=past&tribe-bar-date=`); today or later lists events from it (`eventDisplay=list`).
+- Day view: title like "14th December 2026"; bottom Previous/Next Day are grey when no events exist in that direction (2 extra 1-item calls); Today goes to the default list. Empty states show a grey banner with an icon.
+- Re-read `.clauderules`, fixed to match it: PHP comments are one line; `EventsArchiveSkeleton` renamed `EventsViewSkeleton`; `ui/Skeleton.tsx` now has a named and a default export (it had broken the other pages' imports) and uses the `tint` token.
+- Plugin changes, all in `wp-content/plugins/clarkes-headless/` (live copy needs the WHOLE folder re-uploaded, then activated):
+  - `clarkes-headless.php`, `includes/class-clarkes-headless.php`: loader, modules.
+  - `includes/events/class-events-routes.php`: `GET clarkes/v1/events` (status, search, month, date, from, before, category, page, per_page; response has `today`, `week_starts_on`, `subscribe_links`), `/events/{slug}`, `/events-settings`.
+  - `includes/events/class-events-formatter.php`: event fields, venue, organisers, `calendar_links`.
+  - `includes/events/class-events-calendar-links.php`: Google, iCalendar, Outlook 365, Outlook Live, subscribe links.
+- Deviations from `.clauderules`, to confirm with the user: (1) REST instead of WPGraphQL (`src/lib/wp-client.ts`, not `graphql-client.ts`); (2) inline `style` in the month grid for dynamic grid positions (Tailwind cannot do it); (3) events screens use default Tailwind greys and no site tokens yet (design comes later); (4) the search button has no pending label (GET form; `loading.tsx` shows a skeleton at once).
+- Open: plugin not yet uploaded to live, so live data and the single event page are untested; unknown `/events/...` URLs return HTTP 200 with the not-found page.
+- Next: user uploads the plugin and tests; then events design with site tokens.
+
+## 2026-12-14 — Events design in the site theme, without Tailwind
+- User asked for `/events` and `/event/[slug]` to match the site theme and to use no Tailwind. Events components now use CSS Modules (`EventsPage`, `EventList`, `EventsMonth`, `EventsMenus`, `EventSingle` `.module.css` in `src/components/events/`) with the `:root` tokens from `globals.css` and the Cormorant/Open Sans fonts. No Tailwind class is left in `src/components/events`.
+- New: `EventsHero` (dark band like the site, green rule), `EventsSkeletonBlock` (own skeleton block, so events skeletons need no Tailwind). Pages are wrapped in `<main>`.
+- Deviation from `.clauderules` §3 ("Tailwind utilities only, no custom class names"): user's explicit request for these two routes. Confirm if CSS Modules should become the rule everywhere.
+- Checked in the browser: list, month and single event render; type check and lint pass. Not checked: mobile widths, Day view, dropdowns open.
+- Next: user review.
+
+## 2026-12-14 — Events: shared sub hero, spacing, mobile check
+- `EventsHero` now wraps the shared `ui/SubHero` (same banner as About etc.) with the About page photo as a placeholder; the custom dark band and its CSS were removed. Titles: "Events" and the event name (schedule as text).
+- Page body spacing: 40px top / 64px bottom on phones, 64px / 96px from 1024px. Search button no longer overflows on phones.
+- Checked at 375px: list, month, single event, no horizontal scroll; month grid scrolls sideways inside its own box. Day view and open dropdowns not checked.
+- Open: a real hero photo for events (placeholder is the 480px About photo, soft on wide screens).
+
+## 2026-12-14 — Leaflet maps from plugin settings
+- Backend: `clarkes-headless` has a new module `includes/map/class-map-routes.php` (loaded in `includes/class-clarkes-headless.php` when Leaflet Map is active). Route `GET clarkes/v1/map-settings` returns the Leaflet Map settings page values (lat, lng, zoom, min/max zoom, zoom/scroll/double-click, scale, tile URL and options, retina, attribution, height). Live copy needs the whole `clarkes-headless` folder re-uploaded; Leaflet Map must be active there.
+- Next.js: installed `leaflet` and `@types/leaflet`. New `src/components/map/LeafletMap.tsx` (client), `src/lib/queries/map.ts` (`getMapSettings`, cached 24h, falls back to the plugin defaults when the route is missing), `src/types/map.ts`. `ui/MapEmbed` (OpenStreetMap iframe) removed; `/contact-2` uses `LeafletMap`, with its own lat/lng from `contact-content.ts`.
+- Only embedded map on the site is the Contact page. Church list and event venue "map" items are external links, not maps. TEC free has no venue coordinates, so no event map was added.
+- Checked locally with the fallback settings (route not live yet): tiles load, no horizontal scroll, type check and lint pass. Zoom now comes from the plugin setting (fallback 12 is wider than the old street view): set Default Zoom in the Leaflet Map settings after upload.
+- Marker pin added (drawn SVG divIcon in site green). Open: `npm install` needed on other machines.
+
+## 2026-12-14 — Banner redesign (shared SubHero)
+- User did not like the left-aligned banner. `ui/SubHero` is now centred: title, white diamond `Ornament` (`light` prop added), then text; even black layer plus a dark green fade at the bottom, green 4px bottom line. `SubHeroSkeleton` matches. Applies to About, Our Services, Costs, Coffin Selection, Contact and Events.
+- Checked /about at desktop only; other pages and mobile not rechecked.
+
+## 2026-12-14 — Contact banner
+- `/contact-2` now starts with the shared `SubHero` (title "Contact" = menu label, About page photo as placeholder); `hero` added to `ContactContent`. The section heading "Where you can find us" is now an h2 (the banner is the h1). Loading skeleton has `SubHeroSkeleton`.
+- Checked at 1024px only; type check passes. The banner title is our wording: confirm.
+
+## 2026-12-14 — Mobile checks, sticky details, banner ornament (summary)
+- Single event page: Details box is sticky from 768px (`top: 8rem`, in `EventSingle.module.css`); green side/top borders on the "passed" notice and details box removed. Sticky was set in CSS but the real scroll was not tested.
+- Shared `SubHero` now has the white `Ornament` under the title (`Ornament` has a `light` prop); all inner pages inherit it.
+- Mobile (375px) checked, no horizontal scroll: events list, month, single event, `/about`, `/contact-2` (top part only). Not rechecked on mobile: Our Services, Costs, Coffin Selection banners; Events Day view and open dropdowns.
+- Banner animation (`rise`) looks faded for a few seconds on slow dev loads; it is not a bug.
+- Open: banner photo is a 480px placeholder (soft on wide screens); "Contact" banner title is our wording.
+- Next: user review.
+
+## 2026-12-14 — Map pin size and zoom
+- Marker pin made smaller (26x33 px, same shape) in `LeafletMap.tsx`.
+- Contact map zoom is now 15, like the live WordPress shortcode (`setView(...,15)`). `LeafletMap` takes an optional `zoom`; `ContactContent.map.zoom` in `contact-content.ts` sets it. Other maps without a zoom use the plugin Default Zoom.
+- `clarkes/v1/map-settings` still returns 404 on live until `clarkes-headless` is re-uploaded; local uses the plugin defaults as fallback. Checked locally: tiles load at zoom 15; type check passes.
+
+## 2026-12-14 — Maintenance mode from WordPress
+- Reviewed the `maintenance` plugin (v4.33). Settings live in option `mtnc-options`; active theme = `themes[theme_global]` (blocks: logo, header, content, footer).
+- Backend (plugin `clarkes-headless`, NOT in this repo): new `includes/maintenance/class-maintenance-routes.php`, route `GET clarkes/v1/maintenance-settings` (enabled, 503 flag, search-engine rules, IP whitelist, secret key, per-URL rules, title/description, theme: colours, background, overlay, width, position, blocks). Loaded in `includes/class-clarkes-headless.php` when class `MTNC` exists. Live copy: re-upload the whole folder. PHP syntax checked only; not run in WordPress.
+- Next.js done: `proxy.ts` (root; rewrites visitors to `/maintenance`, 503 + Retry-After when "block search engines" is on, `?<direct access key>` sets a 1-day cookie), `src/lib/maintenance-access.ts` (plugin rules as pure functions), `src/lib/queries/maintenance.ts` (60 s memory cache, fails open), `src/lib/maintenance-style.ts`, `src/types/maintenance.ts`, `src/components/maintenance/*`, `app/maintenance/{page,loading}.tsx`, `src/components/layout/SiteShell.tsx`. Type check and lint pass.
+- NOT done yet (blocked): moving `app/event` and `app/events` into `app/(site)/` (Access denied: the `next dev` server holds them). Already moved to `app/(site)/`: about, coffin-selection, contact-2, costs, our-services, page.tsx, loading.tsx. Still to do after the move: root `app/layout.tsx` = html/body/fonts only; new `app/(site)/layout.tsx` using `SiteShell`; `app/not-found.tsx` using `SiteShell`; then test with a mock API.
+- Not supported (deliberately): "show to logged-in WP users" (WP login does not exist in Next.js; use the secret link or IP whitelist), site/maintenance passwords, login button, custom CSS, video background, theme fonts other than Open Sans/Cormorant (fall back to system font).
+- Deviation: maintenance settings are cached 60 s, not 24 h (an on/off switch must show quickly). Proxy cannot use the fetch cache, so a per-instance memory cache is used.
+- DONE later same day: moved all pages into `app/(site)/` (URLs unchanged); root `app/layout.tsx` is now html/body/fonts only; `app/(site)/layout.tsx` and new `app/not-found.tsx` use `SiteShell`. Dev server was stopped (user OK) so folders could move; user restarts `npm run dev`.
+- Tested on a scratch dev server with a mock API: ON gives 503 + Retry-After + maintenance page without header/footer; secret link sets the cookie and opens the site; cookie bypass works; OFF opens the site within 60 s. Not tested against live WordPress (plugin route not uploaded). Fixed: fetch cache and memory cache stacked and kept an old "off" value; now memory cache only.
+- Open: `/maintenance` page is `force-dynamic`. A rewritten page's RSC payload also holds the 404 boundary text (harmless). Header/footer on 404 page checked only by code, not by eye.

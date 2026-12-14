@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CalendarLink } from "@/types/events";
+import styles from "./EventsMenus.module.css";
 
 // links can be missing while the WordPress plugin is older than the frontend
 type Props = { label: string; links?: CalendarLink[] };
@@ -32,25 +33,25 @@ export default function CalendarMenu({ label, links = [] }: Props) {
   if (usable.length === 0) return null;
 
   return (
-    <div ref={box} className="relative inline-block">
+    <div ref={box} className={styles.wrap}>
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="border px-4 py-2"
+        className={styles.trigger}
       >
         {label} <span aria-hidden="true">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
-        <ul className="absolute left-0 z-10 mt-1 min-w-full border bg-white py-1">
+        <ul className={styles.menu}>
           {usable.map((link) => (
             <li key={link.label}>
               <a
                 href={link.url}
                 {...(opensInTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 onClick={() => setOpen(false)}
-                className="block whitespace-nowrap px-4 py-2 text-sm"
+                className={styles.menuLink}
               >
                 {link.label}
               </a>

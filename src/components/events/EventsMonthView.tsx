@@ -5,6 +5,7 @@ import { dayUrl } from "@/lib/events-routes";
 import { VISIBLE_LANES, layoutWeek } from "@/lib/monthLayout";
 import MonthEventBar from "./MonthEventBar";
 import type { EventSummary } from "@/types/events";
+import styles from "./EventsMonth.module.css";
 
 type Props = { month: string; events: EventSummary[]; weekStart: number; today: string; search: string };
 
@@ -13,11 +14,11 @@ const LANE_REM = 1.5;
 
 export default function EventsMonthView({ month, events, weekStart, today, search }: Props) {
   return (
-    <div className="mt-6 overflow-x-auto md:overflow-visible">
-      <div role="grid" aria-label="Events calendar" className="min-w-160 md:min-w-0">
-        <div role="row" className="grid grid-cols-7">
+    <div className={styles.scroll}>
+      <div role="grid" aria-label="Events calendar" className={styles.grid}>
+        <div role="row" className={styles.week}>
           {weekdayNames(weekStart).map((name) => (
-            <div key={name} role="columnheader" className="border p-2 text-sm font-semibold">
+            <div key={name} role="columnheader" className={styles.head}>
               {name}
             </div>
           ))}
@@ -29,17 +30,17 @@ export default function EventsMonthView({ month, events, weekStart, today, searc
           const minHeight = Math.max(7, DAY_NUMBER_REM + laneCount * LANE_REM + 0.5);
 
           return (
-            <div key={week[0]} role="row" className="relative grid grid-cols-7" style={{ minHeight: `${minHeight}rem` }}>
+            <div key={week[0]} role="row" className={styles.week} style={{ minHeight: `${minHeight}rem` }}>
               {week.map((day) => (
                 <div
                   key={day}
                   role="gridcell"
-                  className={`border p-2 ${day.slice(0, 7) === month ? "" : "bg-gray-50 text-gray-400"}`}
+                  className={day.slice(0, 7) === month ? styles.day : `${styles.day} ${styles.dayOther}`}
                 >
                   <Link
                     href={dayUrl(day, search)}
                     aria-current={day === today ? "date" : undefined}
-                    className={day === today ? "font-bold" : ""}
+                    className={day === today ? `${styles.dayLink} ${styles.dayToday}` : styles.dayLink}
                   >
                     {Number(day.slice(8))}
                   </Link>
@@ -47,7 +48,7 @@ export default function EventsMonthView({ month, events, weekStart, today, searc
               ))}
 
               <div
-                className="pointer-events-none absolute inset-x-0 grid grid-cols-7 gap-y-0.5"
+                className={styles.lanes}
                 style={{ top: `${DAY_NUMBER_REM}rem`, gridAutoRows: `${LANE_REM - 0.125}rem` }}
               >
                 {segments.map((seg) => (
@@ -59,7 +60,7 @@ export default function EventsMonthView({ month, events, weekStart, today, searc
                     <Link
                       key={week[col]}
                       href={dayUrl(week[col], search)}
-                      className="pointer-events-auto px-2 text-xs"
+                      className={styles.more}
                       style={{ gridColumn: col + 1, gridRow: VISIBLE_LANES + 1 }}
                     >
                       + {count} more

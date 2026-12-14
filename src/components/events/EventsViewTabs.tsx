@@ -1,6 +1,7 @@
 // src/components/events/EventsViewTabs.tsx
 import Link from "next/link";
 import { dayUrl, listUrl, listUrlForDate, monthUrl } from "@/lib/events-routes";
+import styles from "./EventsPage.module.css";
 
 type Props = {
   active: "list" | "month" | "day";
@@ -20,13 +21,13 @@ export default function EventsViewTabs({ active, search, day, today }: Props) {
   ] as const;
 
   return (
-    <nav aria-label="Event views" className="flex gap-4">
+    <nav aria-label="Event views" className={styles.tabs}>
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}
           aria-current={tab.key === active ? "page" : undefined}
-          className={tab.key === active ? "border-b-2 font-bold" : ""}
+          className={tab.key === active ? `${styles.tab} ${styles.tabActive}` : styles.tab}
         >
           {tab.label}
         </Link>

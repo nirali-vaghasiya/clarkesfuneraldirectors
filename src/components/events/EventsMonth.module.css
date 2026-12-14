@@ -1,0 +1,187 @@
+/* src/components/events/EventsMonth.module.css */
+/* Month grid with event bars */
+.scroll {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.grid {
+  min-width: 40rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.week {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.head {
+  padding: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--color-primary-alt);
+  text-align: center;
+}
+
+.day {
+  padding: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.day:nth-child(7n + 1) {
+  border-left: 0;
+}
+
+.dayOther {
+  background: var(--color-bg-alt);
+}
+
+.dayLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.dayLink:hover {
+  background: var(--color-tint);
+}
+
+.dayOther .dayLink {
+  color: #b5b5ae;
+}
+
+.dayToday {
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary-alt);
+}
+
+.dayOther .dayToday,
+.dayToday:hover {
+  color: #fff;
+  background: var(--color-primary-alt);
+}
+
+.lanes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  pointer-events: none;
+}
+
+.more {
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary-deep);
+  pointer-events: auto;
+}
+
+.barWrap {
+  position: relative;
+  min-width: 0;
+  margin: 0 2px;
+  pointer-events: auto;
+}
+
+.bar {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-ink-dark);
+  text-decoration: none;
+  background: var(--color-tint);
+  border-left: 3px solid var(--color-primary);
+}
+
+.bar:hover {
+  background: var(--color-accent-soft);
+}
+
+.barStart {
+  border-top-left-radius: 0.25rem;
+  border-bottom-left-radius: 0.25rem;
+}
+
+.barEnd {
+  border-top-right-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.tip {
+  position: absolute;
+  bottom: 100%;
+  z-index: 30;
+  display: none;
+  width: 16rem;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 30px rgb(44 51 36 / 0.18);
+  pointer-events: none;
+}
+
+.tipLeft {
+  left: 0;
+}
+
+.tipRight {
+  right: 0;
+}
+
+.tip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.tip p {
+  margin: 0;
+}
+
+.tipTitle {
+  margin-top: 0.25rem !important;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-ink-dark);
+}
+
+@media (min-width: 768px) {
+  .scroll {
+    overflow: visible;
+  }
+  .grid {
+    min-width: 0;
+    overflow: visible;
+  }
+  .barWrap:hover .tip,
+  .barWrap:focus-within .tip {
+    display: block;
+  }
+}

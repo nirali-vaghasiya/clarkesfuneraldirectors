@@ -1,6 +1,7 @@
 // src/components/ui/SubHero.tsx
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
+import { Ornament } from "@/components/ui/Ornament";
 import type { ContentImage } from "@/types/home";
 
 interface SubHeroProps {
@@ -13,15 +14,17 @@ interface SubHeroProps {
 
 export function SubHero({ title, text, image, imagePosition = "object-center" }: SubHeroProps) {
   return (
-    <section className="relative isolate flex min-h-80 items-end overflow-hidden bg-black md:h-80 md:items-center lg:h-96">
+    <section className="relative isolate flex min-h-72 items-center justify-center overflow-hidden border-b-4 border-primary bg-black text-center md:h-80 lg:h-96">
       <Image src={image.src} alt={image.alt} fill sizes="100vw" loading="eager" fetchPriority="high" className={`-z-20 object-cover ${imagePosition}`} />
-      {/* Black fade behind the text: from below on phones, from the left on wider screens */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/50 to-transparent md:bg-linear-to-r md:from-black/80 md:via-black/45 md:to-transparent md:to-75%" />
+      {/* Even dark layer keeps the text readable and hides the softness of small photos */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-ink-dark/80 via-transparent to-black/30" />
 
-      <Container className="pt-28 pb-8 md:py-0">
-        <div className="md:max-w-md lg:max-w-lg">
+      <Container className="py-14">
+        <div className="mx-auto flex max-w-3xl flex-col items-center">
           <h1 className="font-serif text-4xl leading-tight text-bg text-shadow-md motion-safe:animate-rise lg:text-6xl">{title}</h1>
-          {text && <p className="mt-4 text-base leading-7 font-semibold text-bg text-shadow-md motion-safe:animate-rise motion-safe:[animation-delay:0.2s]">{text}</p>}
+          <Ornament light className="mt-5 motion-safe:animate-rise motion-safe:[animation-delay:0.15s]" />
+          {text && <p className="mt-5 max-w-2xl text-base leading-7 font-semibold text-bg text-shadow-md motion-safe:animate-rise motion-safe:[animation-delay:0.3s] lg:text-lg">{text}</p>}
         </div>
       </Container>
     </section>
