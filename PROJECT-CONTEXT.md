@@ -17,3 +17,13 @@
 
 ## 2026-12-14 — Gitignore
 - Added `package-lock.json` to `.gitignore` (user request).
+
+## 2026-12-14 — Image cache
+- `next.config.ts`: optimized images cached 30 days (`minimumCacheTTL`), WebP only, quality 75.
+- A replaced image needs a new file name (or a Vercel cache purge) to show sooner.
+- Open: add `images.remotePatterns` once the WordPress domain is known.
+
+## 2026-12-14 — Backend URL and gitignore
+- Backend (admin, content, images): https://clarkesfuneraldirectors.getkgkrunch.com, added to `images.remotePatterns`.
+- WPGraphQL is not active there (`/graphql` returns 404). It needs to be installed and activated.
+- Rule and context files are now gitignored (replaces the earlier "committed" decision). They were already tracked, so the user must untrack them.

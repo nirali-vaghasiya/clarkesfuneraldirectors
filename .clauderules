@@ -6,8 +6,8 @@ Values marked **TBD** are not confirmed yet. Ask the user; never guess them.
 
 | Item | Value |
 |---|---|
-| Live WordPress backend | TBD |
-| WPGraphQL endpoint | TBD (`<backend>/graphql`) |
+| Live WordPress backend (admin, content, images) | https://clarkesfuneraldirectors.getkgkrunch.com |
+| WPGraphQL endpoint | https://clarkesfuneraldirectors.getkgkrunch.com/graphql (not active on 2026-12-14) |
 | Local WordPress folder | TBD |
 | Live design reference | TBD |
 | Production domain | TBD |
@@ -25,13 +25,13 @@ Values marked **TBD** are not confirmed yet. Ask the user; never guess them.
 - The user does all git work. If something is needed, tell the user what to run.
 
 ### 0.3 Git contents
-- The rule files (`clauderules.md`, `AGENTS.md`, `CLAUDE.md`, `PROJECT-CONTEXT.md`) are committed. Do not add them to `.gitignore`.
+- The rule files (`.clauderules`, `AGENTS.md`, `CLAUDE.md`, `PROJECT-CONTEXT.md`) are internal and stay in `.gitignore`.
 - Never commit `.env*`, `node_modules`, `.next`, backend files, SQL dumps or zip files.
 
 ### 0.4 Context file, every prompt
 - Before any work: read `PROJECT-CONTEXT.md` and continue from it.
 - After the work: add a short dated entry (what changed, open questions, next step).
-- It is committed, so never write passwords, keys or private client details in it.
+- Never write passwords or keys in it.
 
 ### 0.5 Backend code never goes in this repo
 - No plugins, theme changes or PHP here. Write them in the local WordPress folder.
@@ -145,4 +145,4 @@ Status: ⬜ TODO, 🔄 IN PROGRESS, ✅ DONE, ⏸ BLOCKED
 | P1-08 | ⬜ | `loading.tsx` and skeletons for every route |
 | P1-09 | ⬜ | Smoke test on desktop and mobile |
 
-Confirm before building: backend URL, WPGraphQL installed, header menu location, page list, design reference.
+Confirm before building: WPGraphQL installed, header menu location, page list, design reference.
