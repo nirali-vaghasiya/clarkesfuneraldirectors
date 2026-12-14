@@ -14,7 +14,7 @@ export function PhotoGallery({ items }: { items: GalleryItem[] }) {
       {/* Flex, not grid, so a short last row stays centred */}
       <ul className="flex flex-wrap justify-center gap-5 lg:gap-7">
         {items.map((item, index) => (
-          <li key={item.title} className="w-full max-w-md sm:w-[calc(50%-0.625rem)] sm:max-w-none lg:w-[calc(33.333%-1.2rem)] xl:w-[calc(25%-1.35rem)]">
+          <li key={index} className="w-full max-w-md sm:w-[calc(50%-0.625rem)] sm:max-w-none lg:w-[calc(33.333%-1.2rem)] xl:w-[calc(25%-1.35rem)]">
             <GalleryCard item={item} onOpen={() => setOpenIndex(index)} />
           </li>
         ))}

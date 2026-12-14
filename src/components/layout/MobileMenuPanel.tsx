@@ -7,7 +7,7 @@ import type { LinkItem } from "@/types/site";
 interface MobileMenuPanelProps {
   open: boolean;
   items: LinkItem[];
-  externalLink: LinkItem;
+  externalLink?: LinkItem;
   onNavigate: () => void;
 }
 

@@ -13,19 +13,25 @@ export function TopBar({ site }: { site: SiteContent }) {
   return (
     <div className="bg-primary-alt text-xs text-on-deep sm:text-sm">
       <Container className="flex min-h-10 items-center justify-center gap-4 sm:justify-between">
-        <a href={telHref(phone)} className={`${LINK_CLASS} flex items-center gap-2 font-semibold xl:hidden`}>
-          <PhoneIcon />
-          Tel: {phone}
-        </a>
+        {phone && (
+          <a href={telHref(phone)} className={`${LINK_CLASS} flex items-center gap-2 font-semibold xl:hidden`}>
+            <PhoneIcon />
+            Tel: {phone}
+          </a>
+        )}
         {/* The header button shows the phone on wide screens */}
-        <p className="hidden items-center gap-2 py-2 xl:flex">
-          <PinIcon />
-          {addressLines.join(" ")}
-        </p>
+        {addressLines.length > 0 && (
+          <p className="hidden items-center gap-2 py-2 xl:flex">
+            <PinIcon />
+            {addressLines.join(" ")}
+          </p>
+        )}
         {/* On small screens this link lives in the menu */}
-        <a href={externalLink.href} target="_blank" rel="noopener noreferrer" className={`${LINK_CLASS} hidden underline-offset-4 hover:underline sm:block`}>
-          {externalLink.label}
-        </a>
+        {externalLink && (
+          <a href={externalLink.href} target="_blank" rel="noopener noreferrer" className={`${LINK_CLASS} hidden underline-offset-4 hover:underline sm:block`}>
+            {externalLink.label}
+          </a>
+        )}
       </Container>
     </div>
   );

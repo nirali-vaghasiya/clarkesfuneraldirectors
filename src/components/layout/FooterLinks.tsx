@@ -3,10 +3,10 @@ import Link from "next/link";
 import { FooterHeading } from "@/components/layout/FooterHeading";
 import type { LinkItem } from "@/types/site";
 
-export function FooterLinks({ items }: { items: LinkItem[] }) {
+export function FooterLinks({ title, items }: { title: string; items: LinkItem[] }) {
   return (
     <nav aria-label="Footer">
-      <FooterHeading>Quick Links</FooterHeading>
+      {title && <FooterHeading>{title}</FooterHeading>}
       <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-1 min-[375px]:grid-cols-2">
         {items.map((item) => (
           <li key={item.href}>

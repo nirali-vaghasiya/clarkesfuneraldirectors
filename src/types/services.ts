@@ -6,9 +6,23 @@ export interface QuestionItem {
   paragraphs: string[];
 }
 
+export interface ServiceListContent {
+  title: string;
+  items: string[];
+  note: string;
+  image?: ContentImage;
+}
+
+export interface PlannedContent {
+  title: string;
+  intro: string;
+  questions: QuestionItem[];
+}
+
+// A missing section means WordPress has no data for it, so it is not shown
 export interface ServicesContent {
   seoTitle: string;
-  hero: { title: string; image: ContentImage };
-  serviceList: { title: string; items: string[]; note: string; image: ContentImage };
-  planned: { title: string; intro: string; questions: QuestionItem[] };
+  hero?: { title: string; text: string; image?: ContentImage };
+  serviceList?: ServiceListContent;
+  planned?: PlannedContent;
 }

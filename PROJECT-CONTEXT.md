@@ -538,3 +538,163 @@
   - NEW `includes/events/class-events-query.php` (the query moved out of `class-events-routes.php`); `/events` now also takes `with_past=N` (returns `past`) and `neighbours=1` with `date` (returns `has_before`, `has_after`).
 - Next.js: `/news` 1 request, post page 1, events list 1, day view 1 (was 3, 3, 2, 3). `queries/posts.ts` (`getNewsListing`, `getPostView`, `getPostSlugs`), `parseNewsPage` in `news-page.ts`; `wpFetchPaged` removed; `/[slug]` no longer checks the index first (an unknown slug now calls WP once, 404 answers are not cached).
 - Tested: PHP lint + the new routes run inside local WordPress (script, plugin not active there; local News category has no posts). Type check and lint pass. NOT tested: the Next pages (live site lacks the new routes until upload; `/news`, posts and events show an error until then). Production build not re-run.
+## 2026-12-14 — Home ACF field list
+- Gave the user an ACF field list in chat for the four visible home sections (hero, service ribbon, Our Family, How we help). No code changed.
+- Hidden sections (Funeral Home, Church Directions) not included.
+- Open: confirm ACF Pro (Repeater). Next: create the fields, activate WPGraphQL and WPGraphQL for ACF, then connect the home page.
+
+## 2026-12-14 — Home ACF import file
+- Gave the user `acf-home-page.json` (field group "Home Page", GraphQL name `homePage`, needs ACF Pro). Kept outside the repo; not imported or tested in WordPress.
+- Next: user imports it in the backend and fills the fields.
+
+## 2026-12-14 — ACF group naming
+- ACF field groups are titled "<Page name> Headless" (user rule, all pages). Home import file updated to "Home Page Headless".
+
+## 2026-12-14 — About ACF fields
+- Gave the user the field list and `acf-about-page.json` ("About Page Headless", GraphQL name `aboutPage`, shown on page ID 96; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Footer headstone icon
+- The headstone link in the footer now has a headstone icon (`ui/HeadstoneIcon`) in place of the arrow.
+- Type check passes; checked in the browser at 800px wide only.
+
+## 2026-12-14 — Shared sub hero fields
+- Sub hero fields moved to "Page Common Headless" (`acf-page-common.json`, GraphQL name `pageCommon`, all pages except the front page). Removed from the About group; give later page groups no hero fields.
+- Files are outside the repo; not imported or tested.
+
+## 2026-12-14 — Our Services ACF fields
+- Gave the user the field list and `acf-our-services-page.json` ("Our Services Page Headless", GraphQL name `ourServicesPage`, page ID 420, no hero fields; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Costs ACF fields
+- Gave the user the field list and `acf-costs-page.json` ("Costs Page Headless", GraphQL name `costsPage`, page ID 430, no hero fields; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Coffin Selection ACF fields
+- Gave the user the field list and `acf-coffin-selection-page.json` ("Coffin Selection Page Headless", GraphQL name `coffinSelectionPage`, page ID 427, no hero fields; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Contact ACF fields
+- Gave the user the field list and `acf-contact-page.json` ("Contact Page Headless", GraphQL name `contactPage`, page ID 98; no Pro fields). Kept outside the repo; not imported or tested.
+- Address and phone are left out: they are site-wide and belong in the header/footer field group (not made yet).
+
+## 2026-12-14 — Church Directions ACF fields
+- Gave the user the field list and `acf-church-directions-page.json` ("Church Directions Page Headless", GraphQL name `churchDirectionsPage`, page ID 567, no hero fields; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Funeral Home ACF fields
+- Gave the user the field list and `acf-funeral-home-page.json` ("Funeral Home Page Headless", GraphQL name `funeralHomePage`, page ID 422, no hero fields; needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — History ACF fields
+- Gave the user the field list and `acf-history-page.json` ("History Page Headless", GraphQL name `historyPage`, page ID 416, no hero fields; Gallery needs ACF Pro). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Service Room ACF fields
+- Gave the user the field list and `acf-service-room-page.json` ("Service Room Page Headless", GraphQL name `serviceRoomPage`, page ID 435, no hero fields; no Pro fields). Kept outside the repo; not imported or tested.
+
+## 2026-12-14 — Header and footer ACF, small plugin
+- Gave the user `acf-header-footer.json` ("Header Headless", "Footer Headless" on the `header-footer` options page) and plugin `clarkes-headless-options.zip` (options page; menu dropdowns filled from Appearance menus). Both outside the repo.
+- Plugin file: `clarkes-headless-options/clarkes-headless-options.php` (new). It must be uploaded and activated on the live backend; `php -l` passes, not run in WordPress.
+- Menus must be assigned to a theme location or WPGraphQL will not show them publicly.
+- Open: local WordPress folder is still TBD, so the plugin is not saved there.
+
+## 2026-12-14 — Separate footer fields
+- User wants the footer to have its own logo, address, phone and headstone link: added to "Footer Headless" in `acf-header-footer.json` (replaces the earlier "footer reuses header values"). Plugin unchanged; not imported or tested.
+
+## 2026-12-14 — Options menu renamed
+- Admin menu is now "Header & Footer Headless": `clarkes-headless-options.php` v1.0.1 (slug unchanged, JSON unaffected). Live copy needs re-uploading if 1.0.0 was installed.
+
+## 2026-12-14 — Options page slug
+- Options page slug is now `header-footer-headless` (plugin v1.0.2 and `acf-header-footer.json`). Both need re-uploading/re-importing if the earlier ones were installed.
+
+## 2026-12-14 — Home data import script
+- Wrote a one-time script `clarkes-import-home-data.php` (and an updated `acf-home-page.json`, GraphQL type set to Page) in the user's Downloads folder, outside the repo. It fills the home page ACF fields and picks images from the media library. PHP lint only; not run in WordPress.
+- Live `/graphql` now answers and has `aboutPage`/`costsPage`, but no `homePage` field on Page: the home group is not imported or not mapped.
+- Next: user imports the JSON, uploads the script to the WordPress root, runs it while logged in, then deletes it. After that, connect `/` to GraphQL.
+
+## 2026-12-14 — Header and footer from WordPress
+- WPGraphQL is now active on live (introspection is off). New `lib/graphql-client.ts`, `lib/queries/site.ts`, `lib/map-site.ts`, `types/wp-site.ts`; `lib/site-content.ts` (static copy) deleted. Cached 1 week, tag `layout` (`/api/revalidate?tag=layout`).
+- Live now: menus (AVIA = main menu), site name, headstone link (AVIA2 menu). Empty fields are hidden.
+- NOT on live: the "Header & Footer Headless" options page, so logo, phone, address, footer texts, copyright and credit are blank (also on `/contact-2`). User to upload `clarkes-headless-options.zip` (needs ACF Pro), import `acf-header-footer.json` (both copied to Downloads; zip rebuilt with correct folder paths), fill the fields, then clear the cache.
+- Created `.env.local` (was missing); `REVALIDATE_SECRET` is empty, user to set.
+- Checked with live data and with mock filled data (desktop, 375px). Lint passes. Type check: errors only from the uninstalled `leaflet` package (run `npm install`) and stale `.next/types`. Field names not yet verified against the real options page.
+
+## 2026-12-14 — Menu missing after env change
+- `.env.local` was replaced by `.env`, which had no `NEXT_PUBLIC_WP_GRAPHQL_URL`, so header and footer were empty. Added the line to `.env`; menus show again and `tag=layout` clear returns 200. The host needs this variable too.
+- Logo, phone, address and footer texts are still blank: live has no `headerFooter` options page.
+
+## 2026-12-14 — Header/footer options page connected
+- User made the options page in SCF: GraphQL type `HeaderFooterHeadless`, groups `headerHeadless` / `footerHeadless` (not `headerFooter` / `headerSettings`). Query and types updated; `clarkes-headless-options.zip` is not needed for GraphQL.
+- "Header Menu" / "Footer Menu" dropdowns are not in the GraphQL schema, so menus come from the theme location `AVIA` (Main Menu). Enable GraphQL on those fields if the dropdowns should control the menu.
+
+## 2026-12-14 — Home page from WordPress
+- `/` reads "Home Page Headless" (`homePageHeadless` on the front page) through WPGraphQL: `lib/queries/home.ts`, `lib/map-home.ts`, `types/wp-home.ts`; shared helpers in `lib/wp-fields.ts`. Page title comes from the WordPress site title and tagline. Cached 1 week, `/api/revalidate?tag=home`.
+- A field or section with no data is not shown; a failed request shows an empty page body, not an error.
+- Removed `lib/home-content.ts` and the unused static Funeral Home and Church Directions home sections.
+- Checked with live, partial, empty and error data; lint passes. Production build not run.
+
+## 2026-12-14 — Header and footer in one query
+- User asked: menus and Header & Footer options are now one query (`LAYOUT_QUERY` in `lib/queries/site.ts`, `WpLayoutData`). If that query fails, menus are hidden too.
+- Home page: 2 GraphQL queries (layout, home). Checked on dev with a logging proxy: each called once across repeat visits and reload.
+
+## 2026-12-14 — About data import script
+- Wrote one-time `clarkes-import-about-data.php` (page ID 96, hero + all About fields, images from the media library) in the user's Downloads folder, with a copy of `acf-page-common.json`. PHP lint only; not run in WordPress.
+- Live has `aboutPage` with matching field names, all empty. No `pageCommon` field in GraphQL: the hero group may not be imported.
+- Next: user runs the script, then `/about` can be connected to GraphQL.
+
+## 2026-12-14 — About page from WordPress
+- `/about` uses one query (`lib/queries/about.ts`): `pageCommon` (banner) + `aboutPage`. `lib/map-about.ts`, `types/wp-about.ts`; `lib/about-content.ts` deleted. Empty sections are hidden. Tag `about`.
+- LIVE: all About fields are empty and "Page Common Headless" is not imported, so the page body is blank (the query fails on `pageCommon`; no error shown).
+- User to import `Downloads/acf-page-common.json`, then upload `Downloads/clarkes-import-about-data.php` to the WordPress root, run it logged in, delete it, and clear the cache.
+- Checked with mock filled data and live empty data; lint passes. Script PHP lint only, not run.
+
+## 2026-12-14 — About script: banner from common group
+- `Downloads/clarkes-import-about-data.php` now writes `hero_*` to "Page Common Headless" and the rest to the About group, lists both in the preview, and skips images it cannot find. PHP lint only, not run.
+
+## 2026-12-14 — Cache tags in one file
+- All cache tags are constants in `src/lib/cacheTags.ts` (`ALL_TAG` moved there from `cache.ts`; `HOME_TAG`, `ABOUT_TAG`, `CONTACT_TAG`, `CHURCH_DIRECTIONS_TAG`, `eventTag`, `postTag`). Tag values unchanged. Add new page tags there.
+
+## 2026-12-14 — Cache clear is immediate
+- `/api/revalidate` now expires tags at once by default (user request); `&mode=now` is no longer needed (ignored if sent).
+
+## 2026-12-14 — About page blank after data was filled
+- Cause: `aboutPage` is filled, but `pageCommon` is not on the `Page` type (the `PageCommon` type exists, the group is not mapped to pages), so the whole query failed.
+- `queries/about.ts` now retries without the banner fields; sections show, banner stays hidden.
+- User: in SCF, Page Common Headless > GraphQL settings, set the type to Page (or re-import `Downloads/acf-page-common.json`), then `/api/revalidate?tag=about`.
+
+## 2026-12-14 — About GraphQL names renamed
+- User renamed the groups: `aboutPageHeadless` and `pageCommonHeadless` (both on `Page`). Query and types updated; the two-call fallback removed, `/about` is one query again. All sections and the banner show (checked on dev).
+
+## 2026-12-14 — SCF groups checked
+- All groups are in live GraphQL on `Page` as `<name>PageHeadless` (13 groups with header, footer, page common). About 14/14 filled.
+- Empty or partly empty: our-services, costs, coffin-selection, funeral-home, history, service-room (none filled); church list (1 of 2); contact (2 of 6). Fill these before making those pages dynamic.
+
+## 2026-12-14 — Our Services import script
+- Wrote one-time `Downloads/clarkes-import-services-data.php` (page 420: banner in Page Common, rest in the services group, 2 images). PHP lint only, not run.
+- Live GraphQL now has `pageCommonHeadless` and `ourServicesPageHeadless` (both empty). `lib/queries/about.ts` still asks for `pageCommon`, so `/about` fails: rename to `pageCommonHeadless` (not done, asked user).
+- `/our-services` still shows `lib/services-content.ts`.
+
+## 2026-12-14 — Our Services from WordPress
+- `/our-services` uses one query (`queries/services.ts`, `map-services.ts`), 1 week cache, tag `our-services`; `services-content.ts` deleted. Shared helpers: `queries/fragments.ts`, `map-page.ts` (About uses them too).
+- LIVE fields are all empty, so only header/footer show. User to run `Downloads/clarkes-import-services-data.php`, delete it, then `/api/revalidate?tag=our-services`.
+- Checked with mock data (desktop, mobile width) and live empty data; lint passes. Production build not run (`leaflet` not installed; run `npm install`).
+
+## 2026-12-14 — About query checked
+- No code change needed: `queries/about.ts` already uses `pageCommonHeadless` + `aboutPageHeadless`, so the last Our Services script note about `/about` is out of date. Live data shows on localhost `/about`; lint passes; the only source type errors are the missing `leaflet` install.
+- Next: run the Our Services script, then `/api/revalidate?tag=our-services`.
+
+## 2026-12-14 — Costs from WordPress
+- `/costs` uses one query (`queries/costs.ts`, `map-costs.ts`), 1 week cache, tag `costs`; `costs-content.ts` deleted. Empty sections/parts are hidden.
+- LIVE fields are empty. User to run `Downloads/clarkes-import-costs-data.php`, delete it, then `/api/revalidate?tag=costs`.
+- Checked with mock data (desktop, mobile width, 1 query then cache) and live empty data; lint passes. Production build not run.
+- Next: coffin selection, contact, church directions, funeral home, history, service room are still static.
+
+## 2026-12-14 — Coffin Selection from WordPress
+- `/coffin-selection` uses one query (`queries/coffins.ts`, `map-coffins.ts`), 1 week cache, tag `coffin-selection`; `coffin-content.ts` deleted.
+- Costs and Our Services data now show from LIVE WordPress (user ran the imports). Coffin fields still empty: run `Downloads/clarkes-import-coffin-data.php`, delete it, then `/api/revalidate?tag=coffin-selection`.
+- Still static: contact, church directions, funeral home, history, service room. Production build not run.
+
+## 2026-12-14 — Contact from WordPress
+- `/contact-2` uses one query (`queries/contact.ts`, `map-contact.ts`), 1 week cache, tag `contact`; `contact-content.ts` deleted. Address and phone still come from header/footer; map settings from the existing REST route.
+- LIVE: only map latitude/longitude filled. User to run `Downloads/clarkes-import-contact-data.php`, delete it, then `/api/revalidate?tag=contact`.
+- Checked with mock and live data (desktop, mobile width, map tiles); lint and tsc pass (`leaflet` now installed). Production build not run.
+- Still static: church directions, funeral home, history, service room.
+
+## 2026-12-14 — Static content audit (dynamic pages)
+- Header, footer, home, about, our-services, costs, coffin-selection, contact: visible content is all from WordPress.
+- Still in code: root meta title/description and favicon (`app/layout.tsx`); UI labels (`Tel:`, aria labels). Open question: take meta/favicon from WordPress?
+- Still static pages: blog banner, church-directions, funeral-home, history, service-room.

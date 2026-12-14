@@ -2,13 +2,13 @@
 import type { Metadata } from "next";
 import { SubHero } from "@/components/ui/SubHero";
 import { ContactSection } from "@/components/ui/ContactSection";
-import { getContactContent } from "@/lib/contact-content";
+import { getContactContent } from "@/lib/queries/contact";
 import { getMapSettings } from "@/lib/queries/map";
-import { getSiteContent } from "@/lib/site-content";
+import { getSiteContent } from "@/lib/queries/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle } = await getContactContent();
-  return { title: seoTitle };
+  return seoTitle ? { title: seoTitle } : {};
 }
 
 export default async function ContactPage() {
@@ -20,7 +20,7 @@ export default async function ContactPage() {
 
   return (
     <main>
-      <SubHero {...contact.hero} imagePosition="object-[center_72%]" />
+      {contact.hero && <SubHero {...contact.hero} imagePosition="object-[center_72%]" />}
       <ContactSection contact={contact} site={site} mapSettings={mapSettings} />
     </main>
   );

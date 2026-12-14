@@ -1,6 +1,6 @@
 // src/lib/queries/posts.ts
 // One request per page: the clarkes-headless plugin answers /news and /post/{slug} in full.
-import { BLOG_TAG, NEWS_TAG, pageTag } from "@/lib/cacheTags";
+import { BLOG_TAG, NEWS_TAG, postTag } from "@/lib/cacheTags";
 import { toPost, toPostSummary } from "@/lib/map-post";
 import { parseNewsPage } from "@/lib/queries/news-page";
 import { wpGet } from "@/lib/wp-client";
@@ -23,7 +23,7 @@ export async function getNewsListing(pageNumber: number): Promise<NewsListing> {
 
 // A post, the post list (previous/next, related) and the news banner. Null when there is no such post.
 export async function getPostView(slug: string): Promise<PostView | null> {
-  const answer = await wpGet<PostAnswer>(`post/${encodeURIComponent(slug)}`, {}, [BLOG_TAG, pageTag(slug)]);
+  const answer = await wpGet<PostAnswer>(`post/${encodeURIComponent(slug)}`, {}, [BLOG_TAG, postTag(slug)]);
   if (!answer) return null;
   return { post: toPost(answer.post), index: answer.index.map(toPostSummary), news: parseNewsPage(answer.page) };
 }

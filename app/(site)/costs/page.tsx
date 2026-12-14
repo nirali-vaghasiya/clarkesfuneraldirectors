@@ -1,27 +1,27 @@
-// app/costs/page.tsx
+// app/(site)/costs/page.tsx
 import type { Metadata } from "next";
 import { Benefits } from "@/components/costs/Benefits";
 import { CreditUnion } from "@/components/costs/CreditUnion";
 import { DirectorCharges } from "@/components/costs/DirectorCharges";
 import { Disbursements } from "@/components/costs/Disbursements";
 import { SubHero } from "@/components/ui/SubHero";
-import { getCostsContent } from "@/lib/costs-content";
+import { getCostsContent } from "@/lib/queries/costs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle } = await getCostsContent();
-  return { title: seoTitle };
+  return seoTitle ? { title: seoTitle } : {};
 }
 
 export default async function CostsPage() {
-  const costs = await getCostsContent();
+  const { hero, charges, disbursements, benefits, creditUnion } = await getCostsContent();
 
   return (
     <main>
-      <SubHero {...costs.hero} />
-      <DirectorCharges charges={costs.charges} />
-      <Disbursements disbursements={costs.disbursements} />
-      <Benefits benefits={costs.benefits} />
-      <CreditUnion creditUnion={costs.creditUnion} />
+      {hero && <SubHero {...hero} />}
+      {charges && <DirectorCharges charges={charges} />}
+      {disbursements && <Disbursements disbursements={disbursements} />}
+      {benefits && <Benefits benefits={benefits} />}
+      {creditUnion && <CreditUnion creditUnion={creditUnion} />}
     </main>
   );
 }

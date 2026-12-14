@@ -14,7 +14,7 @@ export function MarkedList({ items, className = "", tone = "strong", firstItemMa
   return (
     <ul className={`gap-x-8 ${className}`}>
       {items.map((item, index) => (
-        <li key={item} className="group flex break-inside-avoid items-baseline gap-3 pb-4">
+        <li key={index} className="group flex break-inside-avoid items-baseline gap-3 pb-4">
           <span aria-hidden="true" className="size-2 shrink-0 rotate-45 border border-accent transition-all duration-500 group-hover:rotate-[225deg] group-hover:bg-accent motion-reduce:transform-none" />
           <span className={`min-w-0 break-words transition duration-300 group-hover:translate-x-1 group-hover:text-accent-deep motion-reduce:transform-none ${text}`}>
             {item}

@@ -7,12 +7,18 @@ export interface AboutSection {
   paragraphs: string[];
 }
 
+export interface AccreditationContent {
+  text: string;
+  link?: LinkItem;
+  logo?: ContentImage;
+}
+
+// A missing section means WordPress has no data for it, so it is not shown
 export interface AboutContent {
   seoTitle: string;
-  hero: { title: string; text: string; image: ContentImage };
-  intro: AboutSection & { image: ContentImage };
-  accreditation: { text: string; link: LinkItem; logo: ContentImage };
-  history: AboutSection & { images: ContentImage[] };
-  funeralHome: AboutSection & { images: ContentImage[] };
-  serviceRoom: AboutSection;
+  hero?: { title: string; text: string; image?: ContentImage };
+  intro?: AboutSection & { image?: ContentImage; accreditation?: AccreditationContent };
+  history?: AboutSection & { images: ContentImage[] };
+  funeralHome?: AboutSection & { images: ContentImage[] };
+  serviceRoom?: AboutSection;
 }

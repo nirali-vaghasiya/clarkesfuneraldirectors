@@ -1,5 +1,5 @@
 // src/lib/queries/events.ts
-import { EVENTS_TAG } from "@/lib/cacheTags";
+import { EVENTS_TAG, eventTag } from "@/lib/cacheTags";
 import { wpGet } from "@/lib/wp-client";
 import type { EventDetail, EventsPage, EventsQuery } from "@/types/events";
 
@@ -10,5 +10,5 @@ export async function getEvents(query: EventsQuery = {}): Promise<EventsPage> {
 }
 
 export async function getEvent(slug: string): Promise<EventDetail | null> {
-  return wpGet<EventDetail>(`events/${encodeURIComponent(slug)}`, {}, [EVENTS_TAG, `event:${slug}`]);
+  return wpGet<EventDetail>(`events/${encodeURIComponent(slug)}`, {}, [EVENTS_TAG, eventTag(slug)]);
 }

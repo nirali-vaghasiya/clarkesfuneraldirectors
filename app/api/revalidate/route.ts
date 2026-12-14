@@ -3,19 +3,18 @@
 //
 // Every URL needs ?secret=<REVALIDATE_SECRET> and ONE of these:
 //   &tag=all             -> everything
-//   &tag=<page>          -> one page: home, about, our-services, costs, coffin-selection, contact-2,
+//   &tag=<page>          -> one page: home, about, our-services, costs, coffin-selection, contact,
 //                           church-directions, blog, funeral-home, history, service-room, news, events,
 //                           or a post slug (the last part of its address)
+//   &tag=layout          -> header and footer (menus, logo, phone, address) on every page
 //   &tag=map | maintenance -> map settings, maintenance switch
 //   &event=<slug>        -> one single event page
 //
-// The old copy keeps showing while the new one loads, so no visitor waits.
-// Add &mode=now to clear at once instead.
+// The cache is cleared at once: the next visit waits for fresh data.
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { ALL_TAG } from "@/lib/cache";
-import { BLOG_TAG, MAINTENANCE_TAG, pageTag } from "@/lib/cacheTags";
+import { ALL_TAG, BLOG_TAG, eventTag, HOME_TAG, LAYOUT_TAG, MAINTENANCE_TAG, MAP_TAG, pageTag } from "@/lib/cacheTags";
 import { clearMaintenanceStore } from "@/lib/maintenanceStore";
 import { clearDevCache } from "@/lib/wpFetch";
 
@@ -24,22 +23,26 @@ const SAFE_NAME = /^[a-z0-9][a-z0-9:_.-]{0,100}$/i;
 
 type Target = { tags: string[]; path?: string; layout?: boolean };
 
+// Tag names that differ from the page address
+const PAGE_PATHS: Record<string, string> = { contact: "/contact-2" };
+
 // Groups that are not a page address
-const GROUP_TAGS = ["map", "maintenance"];
+const GROUP_TAGS = [MAP_TAG, MAINTENANCE_TAG];
 
 function targetFor(params: URLSearchParams): Target | null {
   const event = params.get("event")?.trim();
-  if (event && SAFE_NAME.test(event)) return { tags: [`event:${event}`], path: `/event/${event}` };
+  if (event && SAFE_NAME.test(event)) return { tags: [eventTag(event)], path: `/event/${event}` };
 
   const tag = params.get("tag")?.trim().split("/").filter(Boolean).pop();
   if (!tag || !SAFE_NAME.test(tag)) return null;
 
   if (tag === "all") return { tags: [ALL_TAG], path: "/", layout: true };
   if (GROUP_TAGS.includes(tag)) return { tags: [tag] };
-  if (tag === "home") return { tags: [pageTag("home")], path: "/" };
+  if (tag === LAYOUT_TAG) return { tags: [LAYOUT_TAG], path: "/", layout: true };
+  if (tag === "home") return { tags: [HOME_TAG], path: "/" };
   // /blog also clears every post list; /events has sub views (month, day), so its whole branch goes
   const tags = tag === BLOG_TAG ? [BLOG_TAG, pageTag(tag)] : [pageTag(tag)];
-  return { tags, path: `/${tag}`, layout: tag === "events" };
+  return { tags, path: PAGE_PATHS[tag] ?? `/${tag}`, layout: tag === "events" };
 }
 
 function clearCache(request: Request) {
@@ -55,7 +58,7 @@ function clearCache(request: Request) {
 
   const target = targetFor(params);
   if (!target) {
-    return NextResponse.json({ error: "Choose one: tag=all, tag=<page or post slug>, tag=map, tag=maintenance or event=<slug>." }, { status: 400 });
+    return NextResponse.json({ error: "Choose one: tag=all, tag=<page or post slug>, tag=layout, tag=map, tag=maintenance or event=<slug>." }, { status: 400 });
   }
 
   // Dev keeps its own copies (see wpFetch.ts)
@@ -63,9 +66,8 @@ function clearCache(request: Request) {
   // The maintenance switch lives in memory (the proxy has no fetch cache)
   if (target.tags.some((tag) => tag === ALL_TAG || tag === MAINTENANCE_TAG)) clearMaintenanceStore();
 
-  // "max" keeps serving the old copy while it refreshes; "now" makes the next visit wait for fresh data
-  const profile = params.get("mode") === "now" ? { expire: 0 } : ("max" as const);
-  for (const tag of target.tags) revalidateTag(tag, profile);
+  // Expire at once, so the change is seen on the very next visit
+  for (const tag of target.tags) revalidateTag(tag, { expire: 0 });
   // Pages with fixed text have no fetch, so their built page is cleared by path
   if (target.path) revalidatePath(target.path, target.layout ? "layout" : "page");
 

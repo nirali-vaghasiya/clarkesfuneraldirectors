@@ -27,13 +27,17 @@ export function PhotoStorySection({ eyebrow, title, paragraphs, images, link }: 
         <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
           <div>
             {eyebrow && <Eyebrow className="mb-4 text-accent-deep">{eyebrow}</Eyebrow>}
-            <h2 className={`${H2} text-ink-dark`}>{title}</h2>
-            <Ornament className="mt-5" />
+            {title && (
+              <>
+                <h2 className={`${H2} text-ink-dark`}>{title}</h2>
+                <Ornament className="mt-5" />
+              </>
+            )}
             {link && <ButtonLink href={link.href} className="mt-8 hidden lg:inline-flex">{link.label}</ButtonLink>}
           </div>
           <Paragraphs items={paragraphs} />
         </div>
-        <PhotoRow images={images} />
+        {images.length > 0 && <PhotoRow images={images} />}
         {link && <ButtonLink href={link.href} className="mt-8 lg:hidden">{link.label}</ButtonLink>}
       </Container>
     </section>

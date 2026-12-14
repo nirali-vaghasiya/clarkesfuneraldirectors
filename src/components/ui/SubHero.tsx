@@ -7,7 +7,7 @@ import type { ContentImage } from "@/types/home";
 interface SubHeroProps {
   title: string;
   text?: string;
-  image: ContentImage;
+  image?: ContentImage;
   // Which part of the photo stays in view when it is cropped
   imagePosition?: string;
 }
@@ -15,7 +15,9 @@ interface SubHeroProps {
 export function SubHero({ title, text, image, imagePosition = "object-center" }: SubHeroProps) {
   return (
     <section className="relative isolate flex min-h-72 items-center justify-center overflow-hidden border-b-4 border-primary bg-black text-center md:h-80 lg:h-96">
-      <Image src={image.src} alt={image.alt} fill sizes="100vw" loading="eager" fetchPriority="high" className={`-z-20 object-cover ${imagePosition}`} />
+      {image && (
+        <Image src={image.src} alt={image.alt} fill sizes="100vw" loading="eager" fetchPriority="high" className={`-z-20 object-cover ${imagePosition}`} />
+      )}
       {/* Even dark layer keeps the text readable and hides the softness of small photos */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-ink-dark/80 via-transparent to-black/30" />

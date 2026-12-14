@@ -7,7 +7,7 @@ import type { LinkItem } from "@/types/site";
 
 interface MobileMenuProps {
   items: LinkItem[];
-  externalLink: LinkItem;
+  externalLink?: LinkItem;
 }
 
 export function MobileMenu({ items, externalLink }: MobileMenuProps) {

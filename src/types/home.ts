@@ -11,31 +11,39 @@ export interface ContentImage {
 export interface ServiceSummary {
   title: string;
   text: string;
-  link: LinkItem;
-  image: ContentImage;
+  link?: LinkItem;
+  image?: ContentImage;
 }
 
+export interface HomeHeroContent {
+  title: string;
+  eyebrow: string;
+  subtitle: string;
+  image?: ContentImage;
+  primaryLink?: LinkItem;
+  secondaryLink?: LinkItem;
+}
+
+export interface HomeHeritageContent {
+  eyebrow: string;
+  title: string;
+  text: string;
+  milestones: { year: string; text: string }[];
+  image?: ContentImage;
+  link?: LinkItem;
+}
+
+export interface HomeServicesContent {
+  eyebrow: string;
+  title: string;
+  cards: ServiceSummary[];
+}
+
+// A missing section means WordPress has no data for it, so it is not shown
 export interface HomeContent {
   seoTitle: string;
-  hero: {
-    title: string;
-    eyebrow: string;
-    subtitle: string;
-    image: ContentImage;
-    primaryLink: LinkItem;
-    secondaryLink: LinkItem;
-  };
-  heritage: {
-    eyebrow: string;
-    title: string;
-    text: string;
-    milestones: { year: string; text: string }[];
-    image: ContentImage;
-    link: LinkItem;
-  };
-  servicesHeading: { eyebrow: string; title: string };
-  services: ServiceSummary[];
-  serviceList: { items: string[] };
-  churches: { eyebrow: string; title: string; moreLabel: string; items: LinkItem[] };
-  funeralHome: { eyebrow: string; title: string; paragraphs: string[]; images: ContentImage[]; link: LinkItem };
+  hero?: HomeHeroContent;
+  ribbon: string[];
+  heritage?: HomeHeritageContent;
+  services?: HomeServicesContent;
 }

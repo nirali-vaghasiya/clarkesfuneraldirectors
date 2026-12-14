@@ -16,13 +16,15 @@ export function Header({ site }: { site: SiteContent }) {
       {/* Only the logo row sticks, to leave more room on phones */}
       <header className="sticky top-0 z-50 border-b border-border bg-bg/95 shadow-sm backdrop-blur">
         <Container className="flex min-h-20 items-center justify-between gap-3 py-2 lg:min-h-28">
-          <Logo logo={site.logo} />
+          <Logo logo={site.logo} name={site.name} />
           <DesktopNav items={site.menu} />
-          <div className="hidden xl:block">
-            <ButtonLink href={telHref(site.phone)} icon={<PhoneIcon />}>
-              {site.phone}
-            </ButtonLink>
-          </div>
+          {site.phone && (
+            <div className="hidden xl:block">
+              <ButtonLink href={telHref(site.phone)} icon={<PhoneIcon />}>
+                {site.phone}
+              </ButtonLink>
+            </div>
+          )}
           <MobileMenu items={site.menu} externalLink={site.externalLink} />
         </Container>
       </header>

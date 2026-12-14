@@ -25,8 +25,12 @@ export function SplitSection({ title, lead, tone = "plain", children }: SplitSec
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           {/* The heading stays in view while the text scrolls past */}
           <div className="min-w-0 lg:sticky lg:top-32 lg:self-start">
-            <h2 className={`${H2} text-ink-dark`}>{title}</h2>
-            <Ornament className="mt-5" />
+            {title && (
+              <>
+                <h2 className={`${H2} text-ink-dark`}>{title}</h2>
+                <Ornament className="mt-5" />
+              </>
+            )}
             {lead && <div className={`mt-6 ${BODY} text-muted`}>{lead}</div>}
           </div>
           <div className="min-w-0">{children}</div>

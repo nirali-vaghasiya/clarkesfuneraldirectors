@@ -1,27 +1,27 @@
-// app/about/page.tsx
+// app/(site)/about/page.tsx
 import type { Metadata } from "next";
 import { AboutHistory } from "@/components/about/AboutHistory";
 import { AboutIntro } from "@/components/about/AboutIntro";
 import { AboutServiceRoom } from "@/components/about/AboutServiceRoom";
-import { SubHero } from "@/components/ui/SubHero";
 import { PhotoStorySection } from "@/components/ui/PhotoStorySection";
-import { getAboutContent } from "@/lib/about-content";
+import { SubHero } from "@/components/ui/SubHero";
+import { getAboutContent } from "@/lib/queries/about";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle } = await getAboutContent();
-  return { title: seoTitle };
+  return seoTitle ? { title: seoTitle } : {};
 }
 
 export default async function AboutPage() {
-  const about = await getAboutContent();
+  const { hero, intro, history, funeralHome, serviceRoom } = await getAboutContent();
 
   return (
     <main>
-      <SubHero {...about.hero} imagePosition="object-[center_72%]" />
-      <AboutIntro intro={about.intro} accreditation={about.accreditation} />
-      <AboutHistory history={about.history} />
-      <PhotoStorySection {...about.funeralHome} />
-      <AboutServiceRoom serviceRoom={about.serviceRoom} />
+      {hero && <SubHero {...hero} imagePosition="object-[center_72%]" />}
+      {intro && <AboutIntro intro={intro} />}
+      {history && <AboutHistory history={history} />}
+      {funeralHome && <PhotoStorySection {...funeralHome} />}
+      {serviceRoom && <AboutServiceRoom serviceRoom={serviceRoom} />}
     </main>
   );
 }

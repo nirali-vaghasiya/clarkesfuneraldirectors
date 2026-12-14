@@ -4,14 +4,34 @@ export interface LinkItem {
   href: string;
 }
 
+export interface SiteImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export interface FooterContent {
+  logo?: SiteImage;
+  ctaTitle: string;
+  description: string;
+  menuTitle: string;
+  menu: LinkItem[];
+  contactTitle: string;
+  addressLines: string[];
+  phone: string;
+  headstoneLink?: LinkItem;
+  copyright: string;
+  creditLink?: LinkItem;
+}
+
+// Empty values mean the admin has not filled the field, so that part is not shown
 export interface SiteContent {
   name: string;
-  tagline: string;
-  contactTitle: string;
+  logo?: SiteImage;
+  menu: LinkItem[];
   phone: string;
   addressLines: string[];
-  logo: { src: string; width: number; height: number; alt: string };
-  menu: LinkItem[];
-  externalLink: LinkItem;
-  credit: LinkItem;
+  externalLink?: LinkItem;
+  footer: FooterContent;
 }

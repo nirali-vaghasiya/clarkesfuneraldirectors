@@ -6,31 +6,32 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { AboutContent } from "@/types/about";
 import { BODY } from "@/lib/typography";
 
-interface AboutIntroProps {
-  intro: AboutContent["intro"];
-  accreditation: AboutContent["accreditation"];
-}
-
-export function AboutIntro({ intro, accreditation }: AboutIntroProps) {
-  const { title, paragraphs, image } = intro;
+export function AboutIntro({ intro }: { intro: NonNullable<AboutContent["intro"]> }) {
+  const { title, paragraphs, image, accreditation } = intro;
 
   return (
     <section className="bg-tint py-14 lg:py-24">
       <Container>
         <div className="mx-auto max-w-6xl">
-        <SectionHeading title={title} />
-        <div className={`mx-auto mt-8 grid max-w-2xl gap-5 text-center ${BODY} text-muted lg:max-w-none lg:grid-cols-2 lg:gap-12 lg:text-left`}>
-          {paragraphs.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </div>
-        {/* Photo and membership card share one row and one height on wide screens */}
-        <div className="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[2fr_1fr]">
-          <div className="relative aspect-video overflow-hidden rounded-3xl shadow-lg sm:aspect-[610/255]">
-            <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 750px, 130vw" className="object-cover" />
+        {title && <SectionHeading title={title} />}
+        {paragraphs.length > 0 && (
+          <div className={`mx-auto mt-8 grid max-w-2xl gap-5 text-center ${BODY} text-muted lg:max-w-none lg:grid-cols-2 lg:gap-12 lg:text-left`}>
+            {paragraphs.map((text, index) => (
+              <p key={index}>{text}</p>
+            ))}
           </div>
-          <Accreditation accreditation={accreditation} />
-        </div>
+        )}
+        {/* Photo and membership card share one row and one height on wide screens */}
+        {(image || accreditation) && (
+          <div className={`mt-10 grid gap-6 lg:mt-14 ${image && accreditation ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
+            {image && (
+              <div className="relative aspect-video overflow-hidden rounded-3xl shadow-lg sm:aspect-[610/255]">
+                <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 750px, 130vw" className="object-cover" />
+              </div>
+            )}
+            {accreditation && <Accreditation accreditation={accreditation} />}
+          </div>
+        )}
         </div>
       </Container>
     </section>

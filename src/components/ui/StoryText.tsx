@@ -6,8 +6,12 @@ import { H2 } from "@/lib/typography";
 export function StoryText({ title, paragraphs }: { title: string; paragraphs: string[] }) {
   return (
     <>
-      <h2 className={`${H2} text-ink-dark`}>{title}</h2>
-      <Ornament className="mt-5" />
+      {title && (
+        <>
+          <h2 className={`${H2} text-ink-dark`}>{title}</h2>
+          <Ornament className="mt-5" />
+        </>
+      )}
       <Paragraphs items={paragraphs} className="mt-6" />
     </>
   );
