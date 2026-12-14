@@ -1,24 +1,22 @@
 // src/lib/church-list.ts
-import type { LinkItem } from "@/types/site";
+import type { Church } from "@/types/church";
 
-const MAPS = "https://maps.google.ie/maps/ms?msa=0&t=m&msid=216566314373316295622.0004";
-
-// Temporary copy of the live Church Directions page, until WPGraphQL is active
-export const CHURCH_LIST: LinkItem[] = [
-  { label: "Saint Anne’s Catholic Church, Bailieborough", href: `${MAPS}bee75315f609ea0be` },
-  { label: "Church of Ireland, Bailieborough", href: `${MAPS}bee7aa7324b1d58d0` },
-  { label: "Trinity Presbyterian Church, Bailieborough", href: `${MAPS}bef5e81ce3327320f` },
-  { label: "St Ultan’s Church, Killinkere", href: `${MAPS}bef615f9f97915583` },
-  { label: "St Mary’s Church, Killinkere", href: "https://maps.google.ie/maps?q=killinkere" },
-  { label: "St Bridget’s, Knockbride East", href: `${MAPS}bef642842c4036a38` },
-  { label: "St Brigid’s, Tunnyduff, Knockbride", href: `${MAPS}bef63a8c8a2265453` },
-  { label: "Corglass Presbyterian Church", href: `${MAPS}bef659c27a1d3484f` },
-  { label: "St Patrick’s Church, Shercock", href: `${MAPS}bef680d72116f039c` },
-  { label: "Saint Anne’s Church, Shercock", href: `${MAPS}bef670b17f74f37f8` },
-  { label: "Shercock Church of Ireland", href: `${MAPS}bef6784069f9821ed` },
-  { label: "St Patrick’s Church, Tierworker", href: `${MAPS}bef690612232da0e7` },
-  { label: "Church of the Assumption, Newcastle", href: `${MAPS}bef6b845c0454a91c` },
-  { label: "Moynalty Church", href: `${MAPS}bef6c58b5fa2cc10f` },
-  { label: "Church of the Immaculate Conception, Kingscourt", href: `${MAPS}bef6cb80b8e85cad4` },
-  { label: "St Mary’s, Cross, Mullagh", href: `${MAPS}bef6dac8241b309c1` },
+// Temporary word-for-word copy of the live Church Directions page, until WPGraphQL is active
+export const CHURCH_LIST: Church[] = [
+  { name: "Saint Anne’s Catholic Church – Bailieborough", address: "Chapel Road, Bailieborough, Co. Cavan", latitude: 53.913376, longitude: -6.976415 },
+  { name: "Church of Ireland Bailliebrough", latitude: 53.917711, longitude: -6.973164 },
+  { name: "Trinity Presbterian Church Bailliebrough", latitude: 53.9127, longitude: -6.972735 },
+  { name: "Killekere St Ultans Church", latitude: 53.885448, longitude: -7.067857 },
+  { name: "Killenkere St Marys", latitude: 53.88671, longitude: -7.064476 },
+  { name: "Knockbride East St Bridgets", latitude: 53.987173, longitude: -6.994936 },
+  { name: "Knockbride – Tunnyduff: St Brigid’s", latitude: 53.958611, longitude: -7.060175 },
+  { name: "Corrglass presberterian church", latitude: 53.949141, longitude: -6.983528 },
+  { name: "St. Patrick’s Church, Shercock, Co. Cavan", latitude: 53.996599, longitude: -6.901163 },
+  { name: "Saint Anne’s Church – Shercock", latitude: 53.97661, longitude: -6.928682 },
+  { name: "Shercock Church of Ireland", latitude: 53.99408, longitude: -6.895844 },
+  { name: "St Patrick’s Church, Tierworker", latitude: 53.878187, longitude: -6.927309 },
+  { name: "Church Of The Assumption Newcastle", latitude: 53.842096, longitude: -6.932716 },
+  { name: "Moynalty Church", latitude: 53.789092, longitude: -6.886883 },
+  { name: "Church of the Immaculate Conception Kingscourt", latitude: 53.902609, longitude: -6.809705 },
+  { name: "St Marys Cross/Mullagh", latitude: 53.855716, longitude: -7.00902 },
 ];

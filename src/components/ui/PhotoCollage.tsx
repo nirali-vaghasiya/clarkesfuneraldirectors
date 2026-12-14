@@ -1,8 +1,8 @@
-// src/components/about/HistoryPhotos.tsx
+// src/components/ui/PhotoCollage.tsx
 import Image from "next/image";
 import type { ContentImage } from "@/types/home";
 
-export function HistoryPhotos({ images }: { images: ContentImage[] }) {
+export function PhotoCollage({ images }: { images: ContentImage[] }) {
   return (
     // Two portraits side by side, then the wide photo underneath
     <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-3 sm:gap-5 lg:sticky lg:top-36">

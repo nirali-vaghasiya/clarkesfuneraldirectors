@@ -8,6 +8,7 @@ import { Paragraphs } from "@/components/ui/Paragraphs";
 import { PhotoRow } from "@/components/ui/PhotoRow";
 import type { ContentImage } from "@/types/home";
 import type { LinkItem } from "@/types/site";
+import { H2 } from "@/lib/typography";
 
 interface PhotoStorySectionProps {
   eyebrow?: string;
@@ -26,11 +27,11 @@ export function PhotoStorySection({ eyebrow, title, paragraphs, images, link }: 
         <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
           <div>
             {eyebrow && <Eyebrow className="mb-4 text-accent-deep">{eyebrow}</Eyebrow>}
-            <h2 className="font-serif text-4xl text-ink-dark min-[430px]:text-5xl lg:text-7xl">{title}</h2>
+            <h2 className={`${H2} text-ink-dark`}>{title}</h2>
             <Ornament className="mt-5" />
             {link && <ButtonLink href={link.href} className="mt-8 hidden lg:inline-flex">{link.label}</ButtonLink>}
           </div>
-          <Paragraphs items={paragraphs} className="lg:text-lg lg:leading-9" />
+          <Paragraphs items={paragraphs} />
         </div>
         <PhotoRow images={images} />
         {link && <ButtonLink href={link.href} className="mt-8 lg:hidden">{link.label}</ButtonLink>}

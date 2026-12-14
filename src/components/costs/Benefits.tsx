@@ -9,7 +9,7 @@ export function Benefits({ benefits }: { benefits: CostsContent["benefits"] }) {
 
   return (
     <SplitSection title={title}>
-      <Paragraphs items={paragraphs} className="lg:text-lg lg:leading-9" />
+      <Paragraphs items={paragraphs} />
       <ButtonLink href={link.href} external className="mt-8 max-w-full">
         <span className="min-w-0 break-words">{link.label}</span>
       </ButtonLink>

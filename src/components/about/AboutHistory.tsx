@@ -1,5 +1,5 @@
 // src/components/about/AboutHistory.tsx
-import { HistoryPhotos } from "@/components/about/HistoryPhotos";
+import { PhotoCollage } from "@/components/ui/PhotoCollage";
 import { Container } from "@/components/ui/Container";
 import { MovingBackground } from "@/components/ui/MovingBackground";
 import { StoryText } from "@/components/ui/StoryText";
@@ -15,7 +15,7 @@ export function AboutHistory({ history }: { history: AboutContent["history"] }) 
         <div>
           <StoryText title={title} paragraphs={paragraphs} />
         </div>
-        <HistoryPhotos images={images} />
+        <PhotoCollage images={images} />
       </Container>
     </section>
   );

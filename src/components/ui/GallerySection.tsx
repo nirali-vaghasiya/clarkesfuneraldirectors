@@ -4,6 +4,7 @@ import { MovingBackground } from "@/components/ui/MovingBackground";
 import { Ornament } from "@/components/ui/Ornament";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import type { GalleryItem } from "@/types/gallery";
+import { LEAD } from "@/lib/typography";
 
 export function GallerySection({ items, note }: { items: GalleryItem[]; note?: string }) {
   return (
@@ -14,7 +15,7 @@ export function GallerySection({ items, note }: { items: GalleryItem[]; note?: s
         {note && (
           <div className="mt-12 flex flex-col items-center text-center lg:mt-16">
             <Ornament />
-            <p className="mt-5 max-w-2xl font-serif text-2xl leading-snug font-semibold text-balance text-ink-dark lg:text-3xl">{note}</p>
+            <p className={`mt-5 max-w-2xl ${LEAD} text-ink-dark`}>{note}</p>
           </div>
         )}
       </Container>
