@@ -27,3 +27,29 @@
 - Backend (admin, content, images): https://clarkesfuneraldirectors.getkgkrunch.com, added to `images.remotePatterns`.
 - WPGraphQL is not active there (`/graphql` returns 404). It needs to be installed and activated.
 - Rule and context files are now gitignored (replaces the earlier "committed" decision). They were already tracked, so the user must untrack them.
+
+## 2026-12-14 — Events (The Events Calendar)
+- New backend plugin `clarkes-headless` (in local `wp-content/plugins/`, NOT in this repo). REST namespace `clarkes/v1`: `GET /events` (status upcoming|past|all, search, month, date, category, page, per_page), `GET /events/{slug}`, `GET /events-settings`. Needs upload + activation on the live site.
+- Used REST, not GraphQL: WPGraphQL is not installed and The Events Calendar has no GraphQL. Needs user OK; can be moved to GraphQL later.
+- Next.js: `/events` and `/event/[slug]` (same slugs as WP), `src/lib/wp-client.ts`, `src/lib/queries/events.ts`, `src/types/events.ts`, `src/components/events/*`, `loading.tsx` for both routes. Default unstyled markup; no `globals.css` change.
+- Added `.env.local` with `NEXT_PUBLIC_WP_URL`. Type check and lint pass; not tested against live data (plugin not uploaded yet).
+- Next: upload plugin, test both pages, then design. Month/Day views and per-event tag pages are not built.
+
+## 2026-12-14 — Fix events list 500
+- Cause: `sanitize_title` as a REST `sanitize_callback` got the request as its fallback arg and passed it to TEC as `tribe_events_cat`. Fixed with `clean_slug()` in `class-events-routes.php`.
+- Also: `tribe_is_past_event` now gets the post object; excerpt entities decoded; list handles IDs or posts.
+- Live copy of `clarkes-headless` must be re-uploaded (files: `includes/events/class-events-routes.php`, `class-events-formatter.php`).
+- `.env` space after `=` removed.
+
+## 2026-12-14 — Events: list, month, day, search, arrows
+- Routes (TEC-like): `/events`, `/events/list` (`?eventDisplay=past`, `?tribe-bar-date=`, `?paged=`), `/events/month[/YYYY-MM]`, `/events/day[/YYYY-MM-DD]`, `/events/YYYY-MM-DD`, `/events/today`. Search param `tribe-bar-search`. All in `app/events/[[...view]]/page.tsx`.
+- Plugin `clarkes-headless` list endpoint: new `from`, `month=current`, `date=today`; month/day use `ends_after`+`starts_before` (multi-day events show on each day); response has `today` and `week_starts_on`. Live copy needs re-upload of `class-events-routes.php`.
+- Frontend: `src/lib/calendar.ts`, `events-routes.ts`, `events-nav.ts`, `queries/eventsView.ts`; components `EventsView`, `EventsNav`, `EventsDatePicker` (client), `EventsViewTabs`, Month/Day/List views. Removed `EventsArchive`, `EventsPagination`.
+- Tested with a mock API (real local events) on a scratch build: all views, arrows, search, date picker OK. Not yet tested against live WP.
+- Open: unknown routes return HTTP 200 with the not-found page (streaming with `loading.tsx`). Design still default.
+
+## 2026-12-14 � Events: past view like WordPress, calendar menus
+- List views group events under month headings (weekday + day card). Past view: oldest first on the page, title "15th January 2015 - Now", bottom "Previous/Next Events" nav, "Subscribe to calendar" menu (`CalendarMenu`, client).
+- Single event: "Add to calendar" dropdown (Google Calendar, iCalendar, Outlook 365, Outlook Live).
+- Plugin: new `includes/events/class-events-calendar-links.php`; single event returns `calendar_links` (replaces `calendar`), list returns `subscribe_links`. Loader `class-clarkes-headless.php` updated. Live copy needs re-upload of the whole plugin folder.
+- Checked on a scratch build with a mock API; single event page and live WP not tested yet.
