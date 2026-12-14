@@ -418,3 +418,59 @@
 - DONE later same day: moved all pages into `app/(site)/` (URLs unchanged); root `app/layout.tsx` is now html/body/fonts only; `app/(site)/layout.tsx` and new `app/not-found.tsx` use `SiteShell`. Dev server was stopped (user OK) so folders could move; user restarts `npm run dev`.
 - Tested on a scratch dev server with a mock API: ON gives 503 + Retry-After + maintenance page without header/footer; secret link sets the cookie and opens the site; cookie bypass works; OFF opens the site within 60 s. Not tested against live WordPress (plugin route not uploaded). Fixed: fetch cache and memory cache stacked and kept an old "off" value; now memory cache only.
 - Open: `/maintenance` page is `force-dynamic`. A rewritten page's RSC payload also holds the 404 boundary text (harmless). Header/footer on 404 page checked only by code, not by eye.
+## 2026-12-14 — Church Directions page
+- Built `/church-directions` with `loading.tsx` (`src/lib/church-content.ts`, `church-list.ts`): live title, 16 churches, the one address, a map each.
+- New shared components in `ui/`: `MapCardSection`, `MapCard` (+ skeletons); `MapEmbed` takes `marker`. Data helper `lib/map-href.ts`.
+- The live Google "My Maps" embeds and links are broken (404 / sign-in). Maps are now OpenStreetMap pins at the coordinates from the live links; "View in a larger map" opens Google Maps at that point. User to check the pins, especially "Killenkere St Marys" (live only points at the village).
+- Names are word for word; typos to fix in WordPress: "Bailliebrough", "Presbterian", "presberterian", "Killekere", "Killenkere". The hidden home church section now uses the same names and links.
+- No menu or footer link to the page yet (the live header has none): user to decide.
+- Checked at 320 and 1280px, no horizontal scroll; type check passes; 3 lint warnings in other files. Production build and loading skeleton not checked.
+
+## 2026-12-14 — Coffin photos sharp, new popup
+- Photos are never enlarged: cards cap at 300px, the popup shows the original size at most (300x300, or 640 wide for the first three). Originals of 300px or less skip the optimizer (no recompression).
+- `Lightbox` is now a white panel on a dark blurred overlay (title, counter, thumbnails); a click outside closes it.
+- Eight originals are only 300x300 and about 6 KB, so they stay a little soft on high-density phone screens. Ask the client for larger photos (1200px+).
+- Checked at 320, 375, 640x320 and 1280px; type check passes; 3 old lint warnings. Production build not run.
+
+## 2026-12-14 — Church Directions banner
+- `/church-directions` now has the same `SubHero` banner as the other inner pages (wheat photo, as on Costs and Our Services). The page title is in the banner; the section heading below was removed. `loading.tsx` updated.
+- Checked on desktop and mobile size; type check passes. Production build and loading skeleton not checked.
+
+## 2026-12-14 — Blog page
+- Built `/blog` with `loading.tsx` (`src/lib/blog-content.ts`, `src/types/blog.ts`): `SubHero` banner only, then the shared footer. The live blog page is empty.
+- The live page has no banner or heading; "Blog" (from its SEO title) and the wheat photo are used (user asked for the banner).
+- No menu or footer link to the page (the live header has none).
+- Checked on desktop and mobile size; type check passes. Production build and loading skeleton not checked.
+
+## 2026-12-14 — Funeral Home, History and Service Room pages
+- Built `/funeral-home`, `/history`, `/service-room` with `loading.tsx` (`src/lib/*-content.ts`, `src/types/story.ts`): `SubHero` plus live text word for word; no added headings or buttons.
+- The live pages have no photos: photos are reused from the live Home, About and Costs pages (user to confirm).
+- New shared components in `ui/`: `MediaText`, `StatementSection`, `CollageStorySection` (+ skeletons); `HistoryPhotos` moved to `ui/PhotoCollage`.
+- Fixed photo description to 1970s (the printed caption), also on About.
+- Typos kept, to fix in WordPress: "a, non-denominational", "is too give", "1928 .".
+- No menu or footer links to the three pages (the live header has none): user to decide.
+- Checked at 320, 768 and 1280px, no horizontal scroll; type check passes; 3 old lint warnings. Production build and loading skeletons not checked.
+- Section titles added at user request (our wording, not from WordPress): "Our Purpose-Built Funeral Home", "Religious or Civil Services", "Since 1928", "Our Family Tradition", "In Memory of Michael Clarke", "Services and Wakes".
+
+## 2026-12-14 — One type scale
+- User wants the same fonts and heading sizes across the project. `src/lib/typography.ts` (`H1`, `H2`, `H3`, `LEAD`, `BODY`) is now used by all headings and running text: use it for new components.
+- Left smaller on purpose: header, footer text, buttons, eyebrows, list items and card address lines.
+- The home hero heading is now the same size as other page heroes.
+- Checked all 11 pages at 320 and 1280px: no horizontal scroll, no cut-off headings.
+
+## 2026-12-14 — News page and single posts
+- Built `/news` (banner + 3-column cards) and `/[slug]` (single post), each with `loading.tsx`. Data is live from the default WordPress REST API (user's choice), cached 1 hour.
+- New: `lib/wp-rest-client.ts`, `lib/queries/`, `lib/map-post.ts`, `lib/wp-content.ts`, `components/ui/Post*`, `AudioPlayer`, `RichText`, `components/news/`.
+- News shows the "News" category. Banner heading, line and photo are read from the WordPress "News" page. Single pages serve any post, at the same address as live.
+- Not copied: the live sidebar (Pages, Categories, Archive). Category and author names are plain text (no such pages).
+- WordPress to fix: posts are theme demo text (lorem ipsum, "Hello world!"), the audio is a sample file, the Vimeo video asks visitors to sign in (also on live).
+- No menu link to `/news` (the live header has none): user to decide.
+- Checked at 320 and 1280px; type check and build pass; 3 old lint warnings. Loading skeletons not seen on screen. No pagination; up to 100 posts.
+
+## 2026-12-14 — Music icon on audio posts
+- Audio posts without an image now show a music note (`ui/MusicIcon`) in cards and "You might also like".
+- "Gods Mysterious Ways" is no longer in the "News" category in WordPress (changed today), so `/news` shows 2 posts.
+
+## 2026-12-14 — Empty news message
+- `/news` shows "There are no notices at the moment." when the "News" category has no posts (`ui/EmptyState`). Our wording: user may change it.
+- Checked at 320px with a temporarily empty list (reverted).

@@ -1,5 +1,6 @@
 // src/lib/home-content.ts
 import { CHURCH_LIST } from "@/lib/church-list";
+import { mapHref } from "@/lib/map-href";
 import type { ContentImage, HomeContent } from "@/types/home";
 
 const UPLOADS = "https://clarkesfuneraldirectors.getkgkrunch.com/wp-content/uploads/2015/05";
@@ -84,7 +85,7 @@ const HOME_CONTENT: HomeContent = {
       "Repatriation",
     ],
   },
-  churches: { eyebrow: "Local churches", title: "Church Directions", moreLabel: "Show all churches", items: CHURCH_LIST },
+  churches: { eyebrow: "Local churches", title: "Church Directions", moreLabel: "Show all churches", items: CHURCH_LIST.map((church) => ({ label: church.name, href: mapHref(church) })) },
   funeralHome: {
     eyebrow: "Bailieborough",
     title: "Funeral Home",

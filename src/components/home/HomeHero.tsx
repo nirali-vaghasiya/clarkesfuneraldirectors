@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import type { HomeContent } from "@/types/home";
+import { BODY, H1 } from "@/lib/typography";
 
 export function HomeHero({ hero }: { hero: HomeContent["hero"] }) {
   const { title, eyebrow, subtitle, image, primaryLink, secondaryLink } = hero;
@@ -23,8 +24,8 @@ export function HomeHero({ hero }: { hero: HomeContent["hero"] }) {
           <div className="motion-safe:animate-rise">
             <Eyebrow className="text-bg">{eyebrow}</Eyebrow>
           </div>
-          <h1 className="mt-5 font-serif text-4xl leading-tight text-bg motion-safe:animate-rise motion-safe:[animation-delay:0.2s] sm:text-6xl sm:leading-none xl:text-7xl">{title}</h1>
-          <p className="mt-6 text-base font-semibold text-bg motion-safe:animate-rise motion-safe:[animation-delay:0.4s] sm:text-lg">{subtitle}</p>
+          <h1 className={`mt-5 ${H1} text-bg motion-safe:animate-rise motion-safe:[animation-delay:0.2s]`}>{title}</h1>
+          <p className={`mt-6 ${BODY} font-semibold text-bg motion-safe:animate-rise motion-safe:[animation-delay:0.4s]`}>{subtitle}</p>
           <div className="mt-8 flex flex-col gap-4 text-shadow-none motion-safe:animate-rise motion-safe:[animation-delay:0.6s] min-[430px]:flex-row">
             <ButtonLink href={primaryLink.href}>{primaryLink.label}</ButtonLink>
             <ButtonLink href={secondaryLink.href} variant="white">{secondaryLink.label}</ButtonLink>

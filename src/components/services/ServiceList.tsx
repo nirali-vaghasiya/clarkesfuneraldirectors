@@ -3,6 +3,7 @@ import { ServicePhoto } from "@/components/services/ServicePhoto";
 import { MarkedList } from "@/components/ui/MarkedList";
 import { Ornament } from "@/components/ui/Ornament";
 import type { ServicesContent } from "@/types/services";
+import { H2 } from "@/lib/typography";
 
 // Entries longer than this are full sentences and need the whole width
 const LONG_ITEM_LENGTH = 80;
@@ -16,7 +17,7 @@ export function ServiceList({ serviceList }: { serviceList: ServicesContent["ser
     <section className="grid bg-bg lg:grid-cols-[1fr_1.25fr]">
       <ServicePhoto image={image} note={note} />
       <div className="px-4 py-14 sm:px-10 lg:px-14 lg:py-20 xl:px-20">
-        <h2 className="font-serif text-4xl leading-tight text-ink-dark lg:text-6xl">{title}</h2>
+        <h2 className={`${H2} text-ink-dark`}>{title}</h2>
         <Ornament className="mt-5" />
         <MarkedList items={names} className="mt-8 sm:columns-2" />
         <MarkedList items={details} tone="quiet" className="mt-4 border-t border-border pt-6" />

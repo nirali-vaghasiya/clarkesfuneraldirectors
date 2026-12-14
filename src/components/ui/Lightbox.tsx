@@ -7,6 +7,7 @@ import { ChevronIcon } from "@/components/ui/ChevronIcon";
 import { LightboxThumbs } from "@/components/ui/LightboxThumbs";
 import { useSwipe } from "@/hooks/useSwipe";
 import type { GalleryItem } from "@/types/gallery";
+import { H3 } from "@/lib/typography";
 
 interface LightboxProps {
   items: GalleryItem[];
@@ -15,7 +16,7 @@ interface LightboxProps {
   onClose: () => void;
 }
 
-const ROUND = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-bg/30 text-bg transition hover:bg-bg hover:text-ink-dark";
+const ROUND = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-bg text-ink-dark transition hover:border-accent-deep hover:bg-accent-deep hover:text-bg";
 
 export function Lightbox({ items, index, onChange, onClose }: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -41,42 +42,50 @@ export function Lightbox({ items, index, onChange, onClose }: LightboxProps) {
   const close = () => dialogRef.current?.close();
 
   return (
-    <dialog ref={dialogRef} onClose={onClose} onKeyDown={handleKey} aria-label={item.title} className="m-0 h-dvh max-h-none w-full max-w-none bg-ink-dark p-0 text-bg backdrop:bg-transparent">
-      <div className="flex h-full flex-col gap-3 p-3 sm:p-5">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-sm tracking-widest" aria-live="polite">
+    // The panel fills the dialog, so a click on the dialog itself is a click on the overlay
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      onKeyDown={handleKey}
+      onClick={(event) => event.target === event.currentTarget && close()}
+      aria-label={item.title}
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-4xl flex-col overflow-hidden rounded-3xl bg-bg p-0 text-ink shadow-2xl backdrop:bg-ink-dark/85 backdrop:backdrop-blur-sm open:flex motion-safe:animate-rise motion-safe:[animation-duration:0.3s]"
+    >
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-3 pr-3 pl-5">
+        <div className="min-w-0" aria-live="polite">
+          <h2 className={`${H3} text-ink-dark`}>{item.title}</h2>
+          <p className="text-xs tracking-widest text-muted">
             {index + 1} / {items.length}
           </p>
-          <button type="button" onClick={close} aria-label="Close" className={`${ROUND} text-2xl leading-none`}>
-            ×
-          </button>
         </div>
-
-        {/* A click on the empty space around the photo closes the gallery */}
-        <div {...swipe} onClick={(event) => event.target === event.currentTarget && close()} className="flex min-h-0 grow items-center justify-center gap-4">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${ROUND} max-md:hidden`}>
-            <ChevronIcon className="rotate-180" />
-          </button>
-          <figure key={index} className="flex max-h-full min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-bg motion-safe:animate-rise motion-safe:[animation-duration:0.35s]">
-            <Image src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} sizes="(min-width: 768px) 672px, 100vw" loading="eager" className="aspect-video h-auto min-h-0 w-full object-cover [@media(max-height:30rem)]:object-contain" />
-            <figcaption className="border-t border-border px-4 py-3 text-center font-serif text-2xl font-semibold text-ink-dark lg:text-3xl">{item.title}</figcaption>
-          </figure>
-          <button type="button" onClick={() => step(1)} aria-label="Next photo" className={`${ROUND} max-md:hidden`}>
-            <ChevronIcon />
-          </button>
-        </div>
-
-        <div className="flex justify-center gap-6 md:hidden">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={ROUND}>
-            <ChevronIcon className="rotate-180" />
-          </button>
-          <button type="button" onClick={() => step(1)} aria-label="Next photo" className={ROUND}>
-            <ChevronIcon />
-          </button>
-        </div>
-
-        <LightboxThumbs items={items} index={index} onChange={onChange} />
+        <button type="button" onClick={close} aria-label="Close" className={`${ROUND} text-2xl leading-none`}>
+          ×
+        </button>
       </div>
+
+      <div {...swipe} className="flex h-80 min-h-0 items-center justify-center gap-4 px-3 py-3 sm:h-104 md:px-5">
+        <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${ROUND} max-md:hidden`}>
+          <ChevronIcon className="rotate-180" />
+        </button>
+        {/* Width and height stay auto: the photo can shrink to fit but is never enlarged */}
+        <div className="flex h-full min-w-0 grow items-center justify-center">
+          <Image key={index} src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} sizes={`${item.image.width}px`} unoptimized={item.image.width <= 300} loading="eager" className="h-auto max-h-full w-auto max-w-full rounded-xl" />
+        </div>
+        <button type="button" onClick={() => step(1)} aria-label="Next photo" className={`${ROUND} max-md:hidden`}>
+          <ChevronIcon />
+        </button>
+      </div>
+
+      <div className="flex shrink-0 justify-center gap-6 pb-3 md:hidden">
+        <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={ROUND}>
+          <ChevronIcon className="rotate-180" />
+        </button>
+        <button type="button" onClick={() => step(1)} aria-label="Next photo" className={ROUND}>
+          <ChevronIcon />
+        </button>
+      </div>
+
+      <LightboxThumbs items={items} index={index} onChange={onChange} />
     </dialog>
   );
 }

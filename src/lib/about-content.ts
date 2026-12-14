@@ -43,7 +43,7 @@ const ABOUT_CONTENT: AboutContent = {
     images: [
       upload("sheilas-pictures.1a.jpg", 334, 480, "Michael Clarke, Lr. Main Street, Bailieborough. (Maio, Tierworker)"),
       upload("P8180061.jpg", 360, 480, "Two members of the Clarke family in dark suits"),
-      upload("WSMITH.jpg", 500, 357, "Willie Smith and Colm Clarke, 1950s"),
+      upload("WSMITH.jpg", 500, 357, "Willie Smith and Colm Clarke, 1970s"),
     ],
   },
   funeralHome: {

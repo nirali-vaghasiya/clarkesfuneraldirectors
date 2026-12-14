@@ -1,5 +1,6 @@
 // src/components/ui/SectionHeading.tsx
 import { Ornament } from "@/components/ui/Ornament";
+import { BODY, H1, H2 } from "@/lib/typography";
 
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -13,8 +14,8 @@ export function SectionHeading({ eyebrow, title, subtitle, as: Heading = "h2" }:
   return (
     <div className="flex flex-col items-center text-center">
       {eyebrow && <p className="text-xs font-semibold tracking-[0.25em] text-accent-deep uppercase">{eyebrow}</p>}
-      <Heading className="mt-3 font-serif text-4xl text-ink-dark lg:text-6xl">{title}</Heading>
-      {subtitle && <p className="mt-3 text-base leading-7 text-muted lg:text-lg">{subtitle}</p>}
+      <Heading className={`mt-3 ${Heading === "h1" ? H1 : H2} text-ink-dark`}>{title}</Heading>
+      {subtitle && <p className={`mt-3 ${BODY} text-muted`}>{subtitle}</p>}
       <Ornament className="mt-5" />
     </div>
   );

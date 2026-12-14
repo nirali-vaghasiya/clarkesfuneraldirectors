@@ -4,6 +4,7 @@ import { Accreditation } from "@/components/about/Accreditation";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { AboutContent } from "@/types/about";
+import { BODY } from "@/lib/typography";
 
 interface AboutIntroProps {
   intro: AboutContent["intro"];
@@ -18,7 +19,7 @@ export function AboutIntro({ intro, accreditation }: AboutIntroProps) {
       <Container>
         <div className="mx-auto max-w-6xl">
         <SectionHeading title={title} />
-        <div className="mx-auto mt-8 grid max-w-2xl gap-5 text-center text-base leading-8 text-muted lg:max-w-none lg:grid-cols-2 lg:gap-12 lg:text-left">
+        <div className={`mx-auto mt-8 grid max-w-2xl gap-5 text-center ${BODY} text-muted lg:max-w-none lg:grid-cols-2 lg:gap-12 lg:text-left`}>
           {paragraphs.map((text) => (
             <p key={text}>{text}</p>
           ))}

@@ -34,7 +34,7 @@ export function ButtonLink({ href, variant = "primary", icon, children, classNam
         </span>
       )}
       {children}
-      <ArrowIcon className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transform-none" />
+      <ArrowIcon className="transition-transform duration-300 group-hover:-rotate-45 motion-reduce:transform-none" />
     </Link>
   );
 }
