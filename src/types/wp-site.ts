@@ -1,5 +1,7 @@
 // src/types/wp-site.ts
 // Raw WPGraphQL answers for the header and footer
+import type { WpHeroFields } from "@/types/wp-hero";
+
 export interface WpMenuItem {
   parentId: string | null;
   label: string | null;
@@ -48,6 +50,8 @@ export interface WpLayoutData {
   generalSettings: { title: string | null };
   menus: { nodes: WpMenu[] };
   headerFooterHeadless: {
+    // Events banner; absent until the field group is shown in GraphQL there
+    pageCommonHeadless?: WpHeroFields | null;
     headerHeadless: WpHeaderSettings | null;
     footerHeadless: WpFooterSettings | null;
   } | null;

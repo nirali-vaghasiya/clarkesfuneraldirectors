@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { SubHero } from "@/components/ui/SubHero";
 import { ContactSection } from "@/components/ui/ContactSection";
 import { getContactContent } from "@/lib/queries/contact";
-import { getMapSettings } from "@/lib/queries/map";
 import { getSiteContent } from "@/lib/queries/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,11 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [contact, site, mapSettings] = await Promise.all([
-    getContactContent(),
-    getSiteContent(),
-    getMapSettings(),
-  ]);
+  const [{ mapSettings, ...contact }, site] = await Promise.all([getContactContent(), getSiteContent()]);
 
   return (
     <main>

@@ -1,10 +1,11 @@
 // src/lib/queries/map.ts
-import { CHURCH_DIRECTIONS_TAG, CONTACT_TAG, MAP_TAG } from "@/lib/cacheTags";
+import { CONTACT_TAG, MAP_TAG } from "@/lib/cacheTags";
+import { safeLoad } from "@/lib/safe-load";
 import { wpGet } from "@/lib/wp-client";
 import type { MapSettings } from "@/types/map";
 
 // Plugin defaults, used only until the headless plugin route is live
-const FALLBACK_SETTINGS: MapSettings = {
+export const FALLBACK_SETTINGS: MapSettings = {
   lat: 44.67,
   lng: -63.61,
   zoom: 12,
@@ -26,16 +27,13 @@ const FALLBACK_SETTINGS: MapSettings = {
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
 
-// Map settings are used by the contact and church directions pages
+// The JSON that the plugin adds to WPGraphQL as headlessMapSettings
+export function parseMapSettings(json: string | null | undefined): MapSettings {
+  return json ? (JSON.parse(json) as MapSettings) : FALLBACK_SETTINGS;
+}
+
+// Only for the Contact page, when the plugin field is missing from WPGraphQL
 export async function getMapSettings(): Promise<MapSettings> {
-  try {
-    const settings = await wpGet<MapSettings>("map-settings", {}, [
-      MAP_TAG,
-      CONTACT_TAG,
-      CHURCH_DIRECTIONS_TAG,
-    ]);
-    return settings ?? FALLBACK_SETTINGS;
-  } catch {
-    return FALLBACK_SETTINGS;
-  }
+  const settings = await safeLoad(() => wpGet<MapSettings>("map-settings", {}, [MAP_TAG, CONTACT_TAG]), null);
+  return settings ?? FALLBACK_SETTINGS;
 }

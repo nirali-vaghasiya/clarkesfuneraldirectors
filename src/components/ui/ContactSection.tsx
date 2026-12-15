@@ -27,7 +27,7 @@ export function ContactSection({ contact, site, mapSettings }: ContactSectionPro
 
   return (
     // No bottom padding: the footer already adds the same space
-    <section className="relative isolate overflow-hidden bg-bg pt-14 lg:pt-24">
+    <section className="relative isolate overflow-hidden bg-bg pt-14 lg:pt-24 pb-7">
       <MovingBackground />
       <Container>
         {title && <SectionHeading title={title} subtitle={subtitle} />}

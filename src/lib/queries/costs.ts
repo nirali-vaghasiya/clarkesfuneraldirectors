@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { COSTS_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
+import { safeLoad } from "@/lib/safe-load";
 import { mapCostsContent } from "@/lib/map-costs";
 import { LINK, PAGE_HERO } from "@/lib/queries/fragments";
 import type { CostsContent } from "@/types/costs";
@@ -26,10 +27,5 @@ const COSTS_QUERY = `{
 
 // One call, kept one week, cleared with /api/revalidate?tag=costs
 export const getCostsContent = cache(async (): Promise<CostsContent> => {
-  try {
-    return mapCostsContent(await wpQuery<WpCostsData>(COSTS_QUERY, [COSTS_TAG]));
-  } catch (error) {
-    console.warn(error instanceof Error ? error.message : error);
-    return mapCostsContent(null);
-  }
+  return mapCostsContent(await safeLoad(() => wpQuery<WpCostsData>(COSTS_QUERY, [COSTS_TAG]), null));
 });

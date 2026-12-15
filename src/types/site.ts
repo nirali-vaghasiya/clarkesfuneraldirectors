@@ -1,4 +1,10 @@
 // src/types/site.ts
+export interface EventsBanner {
+  title: string;
+  text: string;
+  image?: SiteImage;
+}
+
 export interface LinkItem {
   label: string;
   href: string;
@@ -33,5 +39,6 @@ export interface SiteContent {
   phone: string;
   addressLines: string[];
   externalLink?: LinkItem;
+  eventsBanner?: EventsBanner;
   footer: FooterContent;
 }

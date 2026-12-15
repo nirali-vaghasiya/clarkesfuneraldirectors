@@ -3,7 +3,8 @@
 // `next dev` skips that cache on every hard reload (Cache-Control: no-cache), so in dev we keep our own copy.
 import { wpCache } from "@/lib/cache";
 
-const TIMEOUT_MS = 5000;
+// The live host can take 10 seconds when a build asks for many pages at once
+export const TIMEOUT_MS = 30000;
 
 type Entry = { body: string; status: number; headers: [string, string][]; tags: string[] };
 type DevStore = Map<string, Entry>;
@@ -15,7 +16,12 @@ function fromEntry(entry: Entry) {
   return new Response(entry.body, { status: entry.status, headers: entry.headers });
 }
 
-export async function wpFetchCached(url: string, tags: string[] = []): Promise<Response> {
+// isGood: in dev, an answer that fails this check is not kept
+export async function wpFetchCached(
+  url: string,
+  tags: string[] = [],
+  isGood?: (body: string) => boolean,
+): Promise<Response> {
   if (process.env.NODE_ENV !== "development") {
     return fetch(url, { next: wpCache(tags), signal: AbortSignal.timeout(TIMEOUT_MS) });
   }
@@ -31,7 +37,7 @@ export async function wpFetchCached(url: string, tags: string[] = []): Promise<R
     headers: [["x-wp-totalpages", res.headers.get("x-wp-totalpages") ?? "1"], ["content-type", "application/json"]],
     tags: wpCache(tags).tags,
   };
-  devStore.set(url, entry);
+  if (!isGood || isGood(entry.body)) devStore.set(url, entry);
   return fromEntry(entry);
 }
 

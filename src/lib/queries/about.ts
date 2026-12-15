@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { ABOUT_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
+import { safeLoad } from "@/lib/safe-load";
 import { mapAboutContent } from "@/lib/map-about";
 import { GALLERY, IMAGE, PAGE_HERO } from "@/lib/queries/fragments";
 import type { AboutContent } from "@/types/about";
@@ -24,12 +25,7 @@ const ABOUT_QUERY = `{
   }
 }`;
 
-// One call, cleared with /api/revalidate?tag=about. A failed request shows no sections instead of an error.
+// One call, cleared with /api/revalidate?tag=about.
 export const getAboutContent = cache(async (): Promise<AboutContent> => {
-  try {
-    return mapAboutContent(await wpQuery<WpAboutData>(ABOUT_QUERY, [ABOUT_TAG]));
-  } catch (error) {
-    console.warn(error instanceof Error ? error.message : error);
-    return mapAboutContent(null);
-  }
+  return mapAboutContent(await safeLoad(() => wpQuery<WpAboutData>(ABOUT_QUERY, [ABOUT_TAG]), null));
 });

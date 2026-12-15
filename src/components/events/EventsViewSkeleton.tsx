@@ -1,13 +1,13 @@
 // src/components/events/EventsViewSkeleton.tsx
 import EventsSkeletonBlock from "./EventsSkeletonBlock";
-import EventsHero from "./EventsHero";
+import { SubHeroSkeleton } from "@/components/ui/SubHeroSkeleton";
 import listStyles from "./EventList.module.css";
 import styles from "./EventsPage.module.css";
 
 export default function EventsViewSkeleton() {
   return (
     <main className={styles.main}>
-      <EventsHero title="Events" />
+      <SubHeroSkeleton />
       <div className={`${styles.container} ${styles.body}`}>
         <EventsSkeletonBlock label="Loading events" height="4.5rem" />
         <div style={{ marginTop: "2rem" }}>

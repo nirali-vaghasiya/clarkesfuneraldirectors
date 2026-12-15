@@ -698,3 +698,84 @@
 - Header, footer, home, about, our-services, costs, coffin-selection, contact: visible content is all from WordPress.
 - Still in code: root meta title/description and favicon (`app/layout.tsx`); UI labels (`Tel:`, aria labels). Open question: take meta/favicon from WordPress?
 - Still static pages: blog banner, church-directions, funeral-home, history, service-room.
+
+## 2026-12-14 — Cache review (no code changed)
+- Found: (1) a failed WordPress request is swallowed by the query `catch`, so the empty page can be built and kept 1 week; (2) WPGraphQL error answers are HTTP 200, so they are cached 1 week (prod and dev copy); (3) nothing calls `/api/revalidate` when WordPress content is saved; (4) `getPostView` lacks `NEWS_TAG`; (5) REST queries are not wrapped in React `cache()`, and the abort signal turns off fetch dedupe.
+- From code and Next 16 source; not reproduced on a production build.
+- Next: user to approve fixes 1, 2, 4, 5. Fix 3 needs the `clarkes-headless` plugin.
+
+## 2026-12-14 — Cache fixes 1 and 2
+- A failed WordPress request now throws instead of returning an empty page (site, home, about, services, costs, coffins, contact, map queries). New `app/error.tsx` shows a calm message with "Try again" (our wording).
+- WPGraphQL answers with errors are no longer cached: `graphql-client.ts` caches only checked results (`unstable_cache`); dev copy skips bad answers (`wpFetch.ts`).
+- Tested on a scratch production build with a mock WordPress (revalidate set to 20 s): expired pages stayed complete while WordPress failed; after a cache clear during failure the page gave 500 + error page and recovered without another clear. Type check and lint pass.
+- Side effect: the build now fails if WordPress is down or slower than 5 s (live answered in 3.6 s; the first scratch build failed this way).
+- Open: cache fixes 3 (plugin calls `/api/revalidate` on save), 4 (`NEWS_TAG` on post pages), 5 (React `cache()` for REST queries); longer timeout for builds.
+
+## 2026-12-14 — Home card hover jerk
+- `ServiceCard`: hover is read on a still wrapper (no flicker when the card lifts); arrow and circle use narrow transitions, not `transition-all`.
+- Hover end state checked in the browser; smoothness of the motion not judged by eye.
+- Noted: only the text part of the card is clickable, not the photo.
+
+## 2026-12-15 — News, Events, Blog banners from WordPress
+- `/blog`: one GraphQL query (`queries/blog.ts`), `blog-content.ts` deleted. `/news`: one GraphQL query for banner + "news" category posts (`queries/news.ts`, `map-news.ts`, 12 per page, max 100 notices); the REST `news` route is no longer used.
+- `/events`: banner is read from `hero` in the REST events answer (still one call). NEW backend plugin `Downloads/clarkes-headless-events-hero.zip` adds it from a page `events-banner`; upload + activate needed. Until then only the plain "Events" heading shows.
+- Banner data: run `Downloads/clarkes-import-banners-data.php` (creates the Events Banner page), delete it, clear `tag=news`, `tag=blog`, `tag=events`.
+- Checked with mock data (desktop, mobile width, 1 call per page) and live empty data; lint and tsc pass. PHP syntax checked only, not run in WordPress.
+- Open: `/contact-2` still makes 2 calls (GraphQL + REST map settings); single post pages still take the news photo from the old page content.
+
+## 2026-12-15 — Contact in one query (waiting for plugin upload)
+- `queries/contact.ts` asks for `headlessMapSettings` with the page; until the field is live it falls back to the old two calls plus one failed query.
+- Plugin change for the user to upload: `clarkes-headless/includes/map/class-map-routes.php` (adds the GraphQL field). PHP syntax checked only.
+- Tested with a mock that returns the field from the live REST values: 1 page query, then cache; 12/12 map tiles and pin load. Lint and tsc pass.
+- Next: after upload, clear `tag=contact` and measure on live.
+
+## 2026-12-15 — Contact verified on live
+- User uploaded the map field: live `headlessMapSettings` answers. `/contact-2` makes 1 page query (map settings included), then 0 from cache; header/footer and maintenance check are separate. Map loads (12/12 tiles, pin).
+- The two-call fallback in `queries/contact.ts` no longer runs; kept in case the plugin is missing.
+
+## 2026-12-15 — Error screen removed (user asked)
+- `app/error.tsx` deleted. WordPress failures no longer throw: queries return empty content through `lib/safe-load.ts`, so the section or page shows without data.
+- Risk told to user: in production a page built while WordPress is down can stay empty until `/api/revalidate` (up to 1 week). WPGraphQL error answers are still not kept in the data cache.
+- Tested in dev with WordPress unreachable and live: no error screen on 12 addresses; lint and tsc pass. Production build not run. 5 s timeout unchanged.
+
+## 2026-12-15 — Funeral Home, History, Service Room from WordPress
+- `/funeral-home`, `/history`, `/service-room`: one GraphQL query each (`queries/funeral-home.ts`, `history.ts`, `service-room.ts`, `map-story.ts`, `types/wp-story.ts`), 1 week cache, tags `funeral-home`, `history`, `service-room`. The three static `*-content.ts` files are deleted. Empty sections are hidden.
+- LIVE: field names verified, all fields empty, so only header/footer show. User to run `Downloads/clarkes-import-story-data.php` (WordPress root, logged in), delete it, then `/api/revalidate` for the three tags.
+- Lint and tsc pass; script PHP syntax only, not run. Pages not checked with filled data.
+- Still static: church directions.
+
+## 2026-12-15 — Events banner from the options page
+- User added the Page Common fields to "Header Footer headless". `queries/site.ts` asks for them inside the layout query (tags `layout`, `events`), so `/events` needs no extra call; until the field is in GraphQL it retries without it.
+- LIVE: field not in GraphQL yet. User to tick `HeaderFooterHeadless` in Page Common Headless > GraphQL Types.
+- `Downloads/clarkes-import-banners-data.php` rewritten: data only, creates no page (news and blog pages, events on the options page). PHP syntax checked only.
+- The events-hero plugin code and `events-banner` page are NOT needed. Tested with a mock for the new field; lint and tsc pass.
+
+## 2026-12-15 — Page list with query calls (no code changed)
+- Every site page: 1 shared layout query (cached) + its own call. Own calls: 1 on all pages; church-directions has 0 page query and 1 REST map call.
+- Dynamic: all pages except `/church-directions` (static list and banner in `lib/church-content.ts`).
+- Live check (read only): funeral-home, history, service-room, blog, news and events banner data are filled; church-directions banner is empty; all `clarkes/v1` routes exist.
+- Still in code: root meta title/description and favicon, SEO suffix for posts, some UI headings.
+- Next: connect church directions to WordPress.
+
+## 2026-12-15 — Church Directions from WordPress
+- `/church-directions`: one GraphQL query (`queries/church-directions.ts`, `map-church.ts`, `types/wp-church.ts`) with banner, button text, church list and `headlessMapSettings`; 1 week cache, tags `church-directions`, `map`. `church-content.ts` and `church-list.ts` deleted.
+- Live fields: `mapButtonText`, `churchList { churchName churchAddress churchLatitude churchLongitude }`. All empty on live, so only header/footer show until the data is imported.
+- User to run `Downloads/clarkes-import-church-data.php` (WordPress root, logged in), delete it, then `/api/revalidate?tag=church-directions`. PHP syntax checked only; snake_case field names are assumed (the script reports missing ones).
+- Checked with a mock WordPress (1 query then cache, rows without coordinates skipped, desktop); lint and tsc pass. Mobile and production build not checked.
+- Noted: funeral-home, history and service-room queries have no `safeLoad`, so a WordPress failure errors those pages (not changed).
+- Every page with data is now dynamic.
+
+## 2026-12-15 — Measured audit: calls and cache (no code changed)
+- Scratch production build against live (read only): cold page = 1 call (`/` also loads the layout once), warm = 0; unknown post/event slug = 2; `tag=layout` refetches page data too.
+- Found: (1) 5 s timeout too short, live took up to 7 s in a parallel build (build failed); (2) with WordPress down, pages using `safeLoad` are cached empty for 1 week; (3) `/events/day` and `/events/month` use `date=today`/`month=current`, so a 1-week cache shows an old day; (4) nothing clears the cache on WordPress save; (5) `tag=news` does not refresh the post banner; (6) `revalidatePath("/", "layout")` for `tag=layout` expires everything.
+- Next (user to approve): longer timeout, short revalidate for failed answers, shorter events cache, `NEWS_TAG` on posts, drop layout path purge.
+
+## 2026-12-15 — tag=layout clears header/footer only
+- `app/api/revalidate/route.ts`: `tag=layout` now only calls `revalidateTag("layout")`; the root layout path purge is removed. `tag=all` is unchanged.
+- Tested on a scratch production build: 14 pages showed the changed footer with 1 layout call and no page calls; a page built while WordPress was down also refreshed. Type check passes.
+- Other header/footer clears: `tag=events` (the layout query carries the events tag) and `tag=all`.
+
+## 2026-12-15 — Build timeout fixed
+- User's build failed on `/history` with `TimeoutError`. `TIMEOUT_MS` in `lib/wpFetch.ts` raised from 5 s to 30 s (the maintenance check in `wp-client.ts` stays 5 s).
+- Scratch production build against live passed with no timeouts; 12 checked pages have their headings.
+- Still open: with WordPress down, `safeLoad` pages are built empty; a visitor on an uncached page may now wait up to 30 s.

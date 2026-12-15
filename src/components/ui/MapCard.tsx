@@ -26,13 +26,15 @@ export function MapCard({ name, address, latitude, longitude, linkLabel, mapSett
         </span>
         <h2 className={`mt-3 max-w-full ${H3} text-ink-dark`}>{name}</h2>
         {address && <p className="mt-2 text-sm leading-6 text-muted">{address}</p>}
-        <div className="mt-auto pt-4">
-          <a href={mapHref({ latitude, longitude })} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 text-xs font-semibold tracking-widest text-accent-deep uppercase underline-offset-4 hover:underline">
-            {linkLabel}
-            <ArrowIcon className="transition-transform duration-300 group-hover:-rotate-45 motion-reduce:transform-none" />
-            <span className="sr-only">: {name} (opens in a new tab)</span>
-          </a>
-        </div>
+        {linkLabel && (
+          <div className="mt-auto pt-4">
+            <a href={mapHref({ latitude, longitude })} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 text-xs font-semibold tracking-widest text-accent-deep uppercase underline-offset-4 hover:underline">
+              {linkLabel}
+              <ArrowIcon className="transition-transform duration-300 group-hover:-rotate-45 motion-reduce:transform-none" />
+              <span className="sr-only">: {name} (opens in a new tab)</span>
+            </a>
+          </div>
+        )}
       </div>
     </article>
   );

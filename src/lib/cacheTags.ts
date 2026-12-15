@@ -14,6 +14,9 @@ export const COFFIN_TAG = pageTag("coffin-selection");
 // The page address is /contact-2; the tag stays short
 export const CONTACT_TAG = pageTag("contact");
 export const CHURCH_DIRECTIONS_TAG = pageTag("church-directions");
+export const FUNERAL_HOME_TAG = pageTag("funeral-home");
+export const HISTORY_TAG = pageTag("history");
+export const SERVICE_ROOM_TAG = pageTag("service-room");
 
 // One single event, and one single post
 export const eventTag = (slug: string) => `event:${slug}`;
@@ -21,6 +24,9 @@ export const postTag = (slug: string) => pageTag(slug);
 
 // Events list, month and day views, and every single event
 export const EVENTS_TAG = pageTag("events");
+
+// Blog page banner
+export const BLOG_PAGE_TAG = pageTag("blog");
 
 // News list and its banner
 export const NEWS_TAG = pageTag("news");

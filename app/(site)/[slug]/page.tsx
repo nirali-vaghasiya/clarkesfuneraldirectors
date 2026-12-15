@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { SubHero } from "@/components/ui/SubHero";
 import { getAdjacentPosts, getRelatedPosts } from "@/lib/post-links";
 import { SEO_SUFFIX } from "@/lib/queries/news-page";
+import { safeLoad } from "@/lib/safe-load";
 import { getPostSlugs, getPostView } from "@/lib/queries/posts";
 
 export async function generateStaticParams() {
@@ -22,14 +23,15 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const view = await getPostView(slug);
+  const view = await safeLoad(() => getPostView(slug), undefined);
   return view ? { title: `${view.post.title}${SEO_SUFFIX}`, description: view.post.excerpt || undefined } : {};
 }
 
 export default async function PostPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
-  const view = await getPostView(slug);
-  if (!view) notFound();
+  const view = await safeLoad(() => getPostView(slug), undefined);
+  if (view === undefined) return <main />;
+  if (view === null) notFound();
   const { post, index, news } = view;
 
   // Until the new domain is set, share the address that already works

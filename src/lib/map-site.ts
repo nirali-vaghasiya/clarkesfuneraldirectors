@@ -1,5 +1,6 @@
 // src/lib/map-site.ts
 // Turns the WPGraphQL answers into the header and footer content
+import { toPageHero } from "@/lib/map-page";
 import { toHref, toImage, toLink } from "@/lib/wp-fields";
 import { decodeEntities } from "@/lib/wp-text";
 import type { LinkItem, SiteContent } from "@/types/site";
@@ -40,6 +41,7 @@ export function mapSiteContent(data: WpLayoutData | null): SiteContent {
     phone: header?.headerPhone?.trim() ?? "",
     addressLines: toLines(header?.headerAddress),
     externalLink: toLink(header?.headerLink) ?? sideLink,
+    eventsBanner: toPageHero(data?.headerFooterHeadless?.pageCommonHeadless),
     footer: {
       logo: toImage(footer?.footerLogo, name),
       ctaTitle: footer?.footerCtaTitle?.trim() ?? "",

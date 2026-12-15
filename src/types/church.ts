@@ -10,9 +10,10 @@ export interface Church {
 
 export interface ChurchDirectionsContent {
   seoTitle: string;
-  hero: {
+  hero?: {
     title: string;
-    image: ContentImage;
+    image?: ContentImage;
+    text?: string;
   };
   linkLabel: string;
   items: Church[];

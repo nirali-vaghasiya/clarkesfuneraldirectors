@@ -2,6 +2,7 @@
 import { buildNav } from "@/lib/events-nav";
 import { EVENTS_BASE } from "@/lib/events-routes";
 import type { EventsViewData } from "@/types/events";
+import type { EventsBanner } from "@/types/site";
 import EventSearchForm from "./EventSearchForm";
 import EventsDayView from "./EventsDayView";
 import EventsListView from "./EventsListView";
@@ -14,7 +15,7 @@ import EventsHero from "./EventsHero";
 import EventsViewTabs from "./EventsViewTabs";
 import styles from "./EventsPage.module.css";
 
-type Props = { data: EventsViewData; search: string };
+type Props = { data: EventsViewData; search: string; banner?: EventsBanner };
 
 // The date the visitor is looking at, so the tabs can keep it
 function contextDay(data: EventsViewData): string | null {
@@ -50,13 +51,13 @@ function searchTarget(data: EventsViewData): {
   return { action: EVENTS_BASE, hidden: {} };
 }
 
-export default function EventsView({ data, search }: Props) {
+export default function EventsView({ data, search, banner }: Props) {
   const nav = buildNav(data, search);
   const { action, hidden } = searchTarget(data);
 
   return (
     <main className={styles.main}>
-      <EventsHero title="Events" />
+      <EventsHero hero={banner} />
       <div className={`${styles.container} ${styles.body}`}>
         <div className={styles.toolbar}>
           <EventSearchForm

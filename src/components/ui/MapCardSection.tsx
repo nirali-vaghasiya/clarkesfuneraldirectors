@@ -18,8 +18,8 @@ export function MapCardSection({ linkLabel, items, mapSettings }: MapCardSection
       <MovingBackground />
       <Container>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <li key={item.name} className="min-w-0">
+          {items.map((item, index) => (
+            <li key={`${index}-${item.name}`} className="min-w-0">
               <MapCard {...item} linkLabel={linkLabel} mapSettings={mapSettings} />
             </li>
           ))}

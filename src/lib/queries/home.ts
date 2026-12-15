@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { HOME_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
+import { safeLoad } from "@/lib/safe-load";
 import { mapHomeContent } from "@/lib/map-home";
 import type { HomeContent } from "@/types/home";
 import type { WpHomeData } from "@/types/wp-home";
@@ -26,12 +27,7 @@ const HOME_QUERY = `{
   }
 }`;
 
-// Cleared with /api/revalidate?tag=home. A failed request shows no sections instead of an error page.
+// Cleared with /api/revalidate?tag=home.
 export const getHomeContent = cache(async (): Promise<HomeContent> => {
-  try {
-    return mapHomeContent(await wpQuery<WpHomeData>(HOME_QUERY, [HOME_TAG]));
-  } catch (error) {
-    console.warn(error instanceof Error ? error.message : error);
-    return mapHomeContent(null);
-  }
+  return mapHomeContent(await safeLoad(() => wpQuery<WpHomeData>(HOME_QUERY, [HOME_TAG]), null));
 });

@@ -8,7 +8,7 @@ export function StatementSection({ title, text, tone = "tint" }: { title: string
   return (
     <section className={`py-14 text-center lg:py-24 ${tone === "tint" ? "bg-linear-to-br from-tint via-bg-alt to-tint" : "bg-bg"}`}>
       <Container>
-        <SectionHeading title={title} />
+        {title && <SectionHeading title={title} />}
         <p className={`mx-auto mt-8 max-w-4xl ${LEAD} text-ink-dark`}>{text}</p>
         <Ornament className="mt-8 justify-center" />
       </Container>

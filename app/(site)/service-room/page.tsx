@@ -1,23 +1,23 @@
-// app/service-room/page.tsx
+// app/(site)/service-room/page.tsx
 import type { Metadata } from "next";
 import { MediaText } from "@/components/ui/MediaText";
 import { StatementSection } from "@/components/ui/StatementSection";
 import { SubHero } from "@/components/ui/SubHero";
-import { getServiceRoomContent } from "@/lib/service-room-content";
+import { getServiceRoomContent } from "@/lib/queries/service-room";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle } = await getServiceRoomContent();
-  return { title: seoTitle };
+  return seoTitle ? { title: seoTitle } : {};
 }
 
 export default async function ServiceRoomPage() {
-  const { hero, statementTitle, statement, detailsTitle, paragraphs, image } = await getServiceRoomContent();
+  const { hero, memory, services } = await getServiceRoomContent();
 
   return (
     <main>
-      <SubHero {...hero} />
-      <StatementSection title={statementTitle} text={statement} />
-      <MediaText title={detailsTitle} image={image} paragraphs={paragraphs} />
+      {hero && <SubHero {...hero} />}
+      {memory && <StatementSection {...memory} />}
+      {services && <MediaText {...services} />}
     </main>
   );
 }

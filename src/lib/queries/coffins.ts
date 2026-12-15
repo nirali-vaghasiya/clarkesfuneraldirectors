@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { COFFIN_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
+import { safeLoad } from "@/lib/safe-load";
 import { mapCoffinContent } from "@/lib/map-coffins";
 import { IMAGE, PAGE_HERO } from "@/lib/queries/fragments";
 import type { CoffinContent } from "@/types/coffins";
@@ -20,10 +21,5 @@ const COFFIN_QUERY = `{
 
 // One call, kept one week, cleared with /api/revalidate?tag=coffin-selection
 export const getCoffinContent = cache(async (): Promise<CoffinContent> => {
-  try {
-    return mapCoffinContent(await wpQuery<WpCoffinData>(COFFIN_QUERY, [COFFIN_TAG]));
-  } catch (error) {
-    console.warn(error instanceof Error ? error.message : error);
-    return mapCoffinContent(null);
-  }
+  return mapCoffinContent(await safeLoad(() => wpQuery<WpCoffinData>(COFFIN_QUERY, [COFFIN_TAG]), null));
 });

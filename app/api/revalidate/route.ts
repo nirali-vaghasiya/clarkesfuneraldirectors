@@ -38,7 +38,8 @@ function targetFor(params: URLSearchParams): Target | null {
 
   if (tag === "all") return { tags: [ALL_TAG], path: "/", layout: true };
   if (GROUP_TAGS.includes(tag)) return { tags: [tag] };
-  if (tag === LAYOUT_TAG) return { tags: [LAYOUT_TAG], path: "/", layout: true };
+  // No path: purging the root layout would also reload every page's own data
+  if (tag === LAYOUT_TAG) return { tags: [LAYOUT_TAG] };
   if (tag === "home") return { tags: [HOME_TAG], path: "/" };
   // /blog also clears every post list; /events has sub views (month, day), so its whole branch goes
   const tags = tag === BLOG_TAG ? [BLOG_TAG, pageTag(tag)] : [pageTag(tag)];

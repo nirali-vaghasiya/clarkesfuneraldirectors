@@ -19,9 +19,9 @@ export function CollageStorySection({ title, paragraphs, images }: CollageStoryS
         <MovingBackground />
       </div>
       <Container>
-        <SectionHeading title={title} />
-        <div className="mt-10 grid gap-12 lg:mt-16 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-20">
-          <PhotoCollage images={images} />
+        {title && <SectionHeading title={title} />}
+        <div className={`mt-10 grid gap-12 lg:mt-16 lg:items-start lg:gap-20 ${images.length ? "lg:grid-cols-[1fr_1.15fr]" : "mx-auto max-w-3xl"}`}>
+          {images.length > 0 && <PhotoCollage images={images} />}
           {/* A thin line with a diamond at the start of each part of the story */}
           <ol className="space-y-10 border-l border-accent-soft lg:space-y-14">
             {paragraphs.map((text) => (

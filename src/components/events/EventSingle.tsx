@@ -2,16 +2,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { EventDetail } from "@/types/events";
+import type { EventsBanner } from "@/types/site";
 import CalendarMenu from "./CalendarMenu";
 import EventDetailsBox from "./EventDetailsBox";
 import EventsHero from "./EventsHero";
 import pageStyles from "./EventsPage.module.css";
 import styles from "./EventSingle.module.css";
 
-export default function EventSingle({ event }: { event: EventDetail }) {
+export default function EventSingle({ event, banner }: { event: EventDetail; banner?: EventsBanner }) {
   return (
     <main className={pageStyles.main}>
-      <EventsHero title={event.title} text={event.schedule} />
+      <EventsHero title={event.title} text={event.schedule} hero={banner} />
 
       <div className={`${pageStyles.container} ${pageStyles.body}`}>
         {event.is_past && <p className={styles.past}>This event has passed.</p>}

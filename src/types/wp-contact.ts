@@ -6,6 +6,8 @@ type Text = string | null;
 
 export interface WpContactData {
   generalSettings: { title: Text };
+  // JSON from the clarkes-headless-events-hero plugin; absent until it is active
+  headlessMapSettings?: Text;
   nodeByUri: {
     title?: Text;
     pageCommonHeadless?: WpHeroFields | null;

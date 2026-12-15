@@ -1,14 +1,18 @@
 // src/lib/queries/contact.ts
 import { cache } from "react";
-import { CONTACT_TAG } from "@/lib/cacheTags";
+import { CONTACT_TAG, MAP_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
 import { mapContactContent } from "@/lib/map-contact";
 import { PAGE_HERO } from "@/lib/queries/fragments";
-import type { ContactContent } from "@/types/contact";
+import { FALLBACK_SETTINGS, getMapSettings, parseMapSettings } from "@/lib/queries/map";
+import { safeLoad } from "@/lib/safe-load";
 import type { WpContactData } from "@/types/wp-contact";
 
-const CONTACT_QUERY = `{
+const MAP_FIELD = "headlessMapSettings";
+
+const contactQuery = (extra: string) => `{
   generalSettings { title }
+  ${extra}
   nodeByUri(uri: "/contact-2/") {
     ... on Page {
       title
@@ -18,12 +22,19 @@ const CONTACT_QUERY = `{
   }
 }`;
 
-// One call, kept one week, cleared with /api/revalidate?tag=contact
-export const getContactContent = cache(async (): Promise<ContactContent> => {
+const fetchContact = (extra: string) => wpQuery<WpContactData>(contactQuery(extra), [CONTACT_TAG, MAP_TAG]);
+
+async function loadContact() {
   try {
-    return mapContactContent(await wpQuery<WpContactData>(CONTACT_QUERY, [CONTACT_TAG]));
+    const data = await fetchContact(MAP_FIELD);
+    return { ...mapContactContent(data), mapSettings: parseMapSettings(data.headlessMapSettings) };
   } catch (error) {
-    console.warn(error instanceof Error ? error.message : error);
-    return mapContactContent(null);
+    // Without the plugin field, the settings need their own call
+    if (!(error instanceof Error && error.message.includes(MAP_FIELD))) throw error;
+    const [data, mapSettings] = await Promise.all([fetchContact(""), getMapSettings()]);
+    return { ...mapContactContent(data), mapSettings };
   }
-});
+}
+
+// One call for the page and its map settings, kept one week (?tag=contact or ?tag=map)
+export const getContactContent = cache(() => safeLoad(loadContact, { ...mapContactContent(null), mapSettings: FALLBACK_SETTINGS }));
