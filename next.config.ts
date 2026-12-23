@@ -4,6 +4,13 @@ import type { NextConfig } from "next";
 // A search or an old style address has endless versions, so it cannot be a ready-made page
 const EVENT_QUERIES = ["tribe-bar-search", "tribe-bar-date", "eventDisplay", "paged"];
 
+// Every address the WordPress media library can have (live site and test backend)
+const IMAGE_HOSTS = [
+  "www.clarkesfuneraldirectors.ie",
+  "clarkesfuneraldirectors.ie",
+  "clarkesfuneraldirectors.getkgkrunch.com",
+];
+
 const nextConfig: NextConfig = {
   async rewrites() {
     return {
@@ -34,13 +41,11 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
     qualities: [75],
     // WordPress media library is the only remote image source
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "clarkesfuneraldirectors.getkgkrunch.com",
-        pathname: "/wp-content/uploads/**",
-      },
-    ],
+    remotePatterns: IMAGE_HOSTS.map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+      pathname: "/wp-content/uploads/**",
+    })),
   },
 };
 
