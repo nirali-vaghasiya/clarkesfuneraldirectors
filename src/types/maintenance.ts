@@ -53,11 +53,3 @@ export interface MaintenanceSettings {
   urls: string[];
   theme: MaintenanceTheme;
 }
-
-// What the proxy knows about one visit
-export interface MaintenanceVisit {
-  pathname: string;
-  ip: string;
-  userAgent: string;
-  hasBypassCookie: boolean;
-}

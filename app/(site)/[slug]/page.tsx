@@ -7,19 +7,13 @@ import { PostNav } from "@/components/news/PostNav";
 import { RelatedPosts } from "@/components/news/RelatedPosts";
 import { Container } from "@/components/ui/Container";
 import { SubHero } from "@/components/ui/SubHero";
+import { noPagesInBuild } from "@/lib/first-visit";
 import { getAdjacentPosts, getRelatedPosts } from "@/lib/post-links";
 import { SEO_SUFFIX } from "@/lib/queries/news-page";
 import { safeLoad } from "@/lib/safe-load";
-import { getPostSlugs, getPostView } from "@/lib/queries/posts";
+import { getPostView } from "@/lib/queries/posts";
 
-export async function generateStaticParams() {
-  // A build must not fail when WordPress is down: pages are then made on the first visit
-  try {
-    return (await getPostSlugs()).map((slug) => ({ slug }));
-  } catch {
-    return [];
-  }
-}
+export const generateStaticParams = noPagesInBuild;
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;

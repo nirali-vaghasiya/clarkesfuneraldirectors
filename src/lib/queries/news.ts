@@ -28,6 +28,8 @@ const NEWS_QUERY = `{
 // One call for the banner and every page of the list, kept one week (?tag=news)
 const getNews = cache(async () => mapNewsContent(await wpQuery<WpNewsData>(NEWS_QUERY, [BLOG_TAG, NEWS_TAG])));
 
+export type NewsListingData = Awaited<ReturnType<typeof getNewsListing>>;
+
 export async function getNewsListing(pageNumber: number) {
   const news = await safeLoad(getNews, null);
   // No list at all on failure: "no notices" would not be true

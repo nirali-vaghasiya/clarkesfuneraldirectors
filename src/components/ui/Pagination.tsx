@@ -9,7 +9,7 @@ const BOX = "flex size-11 items-center justify-center rounded-full border text-s
 const IDLE = "border-border bg-white text-ink hover:border-primary hover:text-primary";
 
 function pageHref(basePath: string, page: number) {
-  return page === 1 ? basePath : `${basePath}?page=${page}`;
+  return page === 1 ? basePath : `${basePath}/page/${page}`;
 }
 
 export function Pagination({ current, total, basePath }: PaginationProps) {

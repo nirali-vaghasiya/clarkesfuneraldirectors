@@ -15,10 +15,29 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-export function parseView(segments: string[] = [], sp: SearchParams): ViewState | null {
+const PAGE_RE = /^[1-9]\d{0,3}$/;
+
+// past | past/<date> | from/<date>, each with an optional page/<number>; page/<number> alone is upcoming
+function parseListPath(segments: string[]): EventsView | null {
+  const rest = [...segments];
+  const mode = rest[0] === "past" || rest[0] === "from" ? rest[0] : "upcoming";
+  if (mode !== "upcoming") rest.shift();
+  const from = mode !== "upcoming" && isRealDay(rest[0] ?? "") ? (rest.shift() ?? "") : "";
+  if (mode === "from" && !from) return null;
+
+  if (rest.length === 0) return mode === "upcoming" ? null : { kind: "list", mode, from, page: 1 };
+  if (rest.length !== 2 || rest[0] !== "page" || !PAGE_RE.test(rest[1])) return null;
+  return { kind: "list", mode, from, page: Number(rest[1]) };
+}
+
+export function parseView(segments: string[] = [], sp: SearchParams = {}): ViewState | null {
   const search = first(sp["tribe-bar-search"]).trim();
   const [head, arg] = segments;
 
+  const list = parseListPath(segments);
+  if (list) return { search, view: list };
+
+  // Old addresses with the date and page in the query (list/?eventDisplay=past&paged=2)
   if (segments.length === 0 || (head === "list" && segments.length === 1)) {
     const raw = first(sp["tribe-bar-date"]);
     const date = isRealDay(raw) ? raw : "";
@@ -40,32 +59,23 @@ export function parseView(segments: string[] = [], sp: SearchParams): ViewState 
   return null;
 }
 
-function withQuery(path: string, params: Record<string, string | number>, search: string) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) query.set(key, String(value));
-  if (search) query.set("tribe-bar-search", search);
-  const qs = query.toString();
-  return qs ? `${path}?${qs}` : path;
-}
+// Only a search needs a query, and only a search is answered by a function on each visit
+const withSearch = (path: string, search: string) =>
+  search ? `${path}?${new URLSearchParams({ "tribe-bar-search": search })}` : path;
 
 export function listUrl(mode: "upcoming" | "past" | "from", search: string, page = 1, from = "") {
-  const params: Record<string, string | number> = {};
-  if (mode === "past") params.eventDisplay = "past";
-  if (mode === "past" && from) params["tribe-bar-date"] = from;
-  if (mode === "from" && from) {
-    params["tribe-bar-date"] = from;
-    params.eventDisplay = "list";
-  }
-  if (page > 1) params.paged = page;
-  const plain = Object.keys(params).length === 0 && !search;
-  return withQuery(plain ? EVENTS_BASE : `${EVENTS_BASE}/list`, params, search);
+  const parts = [EVENTS_BASE];
+  if (mode !== "upcoming") parts.push(mode);
+  if (mode !== "upcoming" && from) parts.push(from);
+  if (page > 1) parts.push("page", String(page));
+  return withSearch(parts.join("/"), search);
 }
 
 export const monthUrl = (month: string | null, search: string) =>
-  withQuery(month ? `${EVENTS_BASE}/month/${month}` : `${EVENTS_BASE}/month`, {}, search);
+  withSearch(month ? `${EVENTS_BASE}/month/${month}` : `${EVENTS_BASE}/month`, search);
 
 export const dayUrl = (day: string | null, search: string) =>
-  withQuery(day ? `${EVENTS_BASE}/day/${day}` : `${EVENTS_BASE}/day`, {}, search);
+  withSearch(day ? `${EVENTS_BASE}/day/${day}` : `${EVENTS_BASE}/day`, search);
 
 // A day in the past lists the events before it. Today or later lists the events from it.
 export function listUrlForDate(day: string, today: string, search: string) {

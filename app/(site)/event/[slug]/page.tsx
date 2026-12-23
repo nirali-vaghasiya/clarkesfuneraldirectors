@@ -2,11 +2,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import EventSingle from "@/components/events/EventSingle";
+import { noPagesInBuild } from "@/lib/first-visit";
 import { getEvent } from "@/lib/queries/events";
 import { getSiteContent } from "@/lib/queries/site";
 import { safeLoad } from "@/lib/safe-load";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const generateStaticParams = noPagesInBuild;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

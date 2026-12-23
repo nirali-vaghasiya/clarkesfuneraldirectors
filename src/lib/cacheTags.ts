@@ -25,6 +25,9 @@ export const postTag = (slug: string) => pageTag(slug);
 // Events list, month and day views, and every single event
 export const EVENTS_TAG = pageTag("events");
 
+// The same pages, cleared every night because "upcoming" and "today" change
+export const EVENTS_DAY_TAG = "events-day";
+
 // Blog page banner
 export const BLOG_PAGE_TAG = pageTag("blog");
 
@@ -40,5 +43,5 @@ export const LAYOUT_TAG = "layout";
 // Leaflet map settings, shown on the contact page
 export const MAP_TAG = "map";
 
-// Maintenance mode switch from the plugin
+// Maintenance mode switch from the plugin, read by every page
 export const MAINTENANCE_TAG = "maintenance";

@@ -4,6 +4,7 @@ import { SERVICE_ROOM_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
 import { mapServiceRoom } from "@/lib/map-story";
 import { IMAGE, PAGE_HERO } from "@/lib/queries/fragments";
+import { safeLoad } from "@/lib/safe-load";
 import type { ServiceRoomContent } from "@/types/story";
 import type { WpServiceRoomData } from "@/types/wp-story";
 
@@ -22,7 +23,6 @@ const SERVICE_ROOM_QUERY = `{
 }`;
 
 // One call, kept one week, cleared with /api/revalidate?tag=service-room
-// A failed request throws: a page without its content must never be cached.
 export const getServiceRoomContent = cache(async (): Promise<ServiceRoomContent> => {
-  return mapServiceRoom(await wpQuery<WpServiceRoomData>(SERVICE_ROOM_QUERY, [SERVICE_ROOM_TAG]));
+  return mapServiceRoom(await safeLoad(() => wpQuery<WpServiceRoomData>(SERVICE_ROOM_QUERY, [SERVICE_ROOM_TAG]), null));
 });

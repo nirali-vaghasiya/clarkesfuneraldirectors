@@ -1,6 +1,6 @@
 // src/components/events/EventsView.tsx
 import { buildNav } from "@/lib/events-nav";
-import { EVENTS_BASE } from "@/lib/events-routes";
+import { dayUrl, listUrl, monthUrl } from "@/lib/events-routes";
 import type { EventsViewData } from "@/types/events";
 import type { EventsBanner } from "@/types/site";
 import EventSearchForm from "./EventSearchForm";
@@ -29,31 +29,14 @@ function contextDay(data: EventsViewData): string | null {
 }
 
 // Search keeps the current view and date
-function searchTarget(data: EventsViewData): {
-  action: string;
-  hidden: Record<string, string>;
-} {
-  if (data.kind === "month")
-    return { action: `${EVENTS_BASE}/month/${data.month}`, hidden: {} };
-  if (data.kind === "day")
-    return { action: `${EVENTS_BASE}/day/${data.day}`, hidden: {} };
-  if (data.mode === "from") {
-    return {
-      action: `${EVENTS_BASE}/list`,
-      hidden: { "tribe-bar-date": data.from, eventDisplay: "list" },
-    };
-  }
-  if (data.mode === "past") {
-    const hidden: Record<string, string> = { eventDisplay: "past" };
-    if (data.from) hidden["tribe-bar-date"] = data.from;
-    return { action: `${EVENTS_BASE}/list`, hidden };
-  }
-  return { action: EVENTS_BASE, hidden: {} };
+function searchTarget(data: EventsViewData): string {
+  if (data.kind === "month") return monthUrl(data.month, "");
+  if (data.kind === "day") return dayUrl(data.day, "");
+  return listUrl(data.mode, "", 1, data.from);
 }
 
 export default function EventsView({ data, search, banner }: Props) {
   const nav = buildNav(data, search);
-  const { action, hidden } = searchTarget(data);
 
   return (
     <main className={styles.main}>
@@ -61,8 +44,7 @@ export default function EventsView({ data, search, banner }: Props) {
       <div className={`${styles.container} ${styles.body}`}>
         <div className={styles.toolbar}>
           <EventSearchForm
-            action={action}
-            hidden={hidden}
+            action={searchTarget(data)}
             defaultValue={search}
           />
           <EventsViewTabs

@@ -38,6 +38,8 @@ export default function EventsMonthView({ month, events, weekStart, today, searc
                   className={day.slice(0, 7) === month ? styles.day : `${styles.day} ${styles.dayOther}`}
                 >
                   <Link
+                    prefetch={false}
+                    rel="nofollow"
                     href={dayUrl(day, search)}
                     aria-current={day === today ? "date" : undefined}
                     className={day === today ? `${styles.dayLink} ${styles.dayToday}` : styles.dayLink}
@@ -58,6 +60,8 @@ export default function EventsMonthView({ month, events, weekStart, today, searc
                 {hidden.map((count, col) =>
                   count > 0 ? (
                     <Link
+                      prefetch={false}
+                      rel="nofollow"
                       key={week[col]}
                       href={dayUrl(week[col], search)}
                       className={styles.more}

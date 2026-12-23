@@ -1,7 +1,7 @@
 // src/lib/wpFetch.ts
 // The one fetch used for WordPress data. Production uses the Next.js fetch cache (1 week + tags).
 // `next dev` skips that cache on every hard reload (Cache-Control: no-cache), so in dev we keep our own copy.
-import { wpCache } from "@/lib/cache";
+import { ONE_WEEK, wpCache } from "@/lib/cache";
 
 // The live host can take 10 seconds when a build asks for many pages at once
 export const TIMEOUT_MS = 30000;
@@ -21,9 +21,10 @@ export async function wpFetchCached(
   url: string,
   tags: string[] = [],
   isGood?: (body: string) => boolean,
+  revalidate = ONE_WEEK,
 ): Promise<Response> {
   if (process.env.NODE_ENV !== "development") {
-    return fetch(url, { next: wpCache(tags), signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return fetch(url, { next: wpCache(tags, revalidate), signal: AbortSignal.timeout(TIMEOUT_MS) });
   }
 
   const saved = devStore.get(url);

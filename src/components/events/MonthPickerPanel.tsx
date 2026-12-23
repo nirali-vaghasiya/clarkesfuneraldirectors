@@ -32,6 +32,8 @@ export default function MonthPickerPanel({ value, today, search, onPick }: Props
           return (
             <li key={mm}>
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={monthUrl(month, search)}
                 onClick={onPick}
                 aria-current={month === today.slice(0, 7) ? "date" : undefined}

@@ -1,7 +1,7 @@
 // src/lib/queries/site.ts
 // Header and footer in one query: menus, site name and the "Header Footer headless" options
 import { cache } from "react";
-import { EVENTS_TAG, LAYOUT_TAG } from "@/lib/cacheTags";
+import { LAYOUT_TAG } from "@/lib/cacheTags";
 import { wpQuery } from "@/lib/graphql-client";
 import { mapSiteContent } from "@/lib/map-site";
 import { PAGE_HERO } from "@/lib/queries/fragments";
@@ -31,7 +31,7 @@ const layoutQuery = (eventsBanner: string) => `{
   }
 }`;
 
-const fetchLayout = (eventsBanner: string) => wpQuery<WpLayoutData>(layoutQuery(eventsBanner), [LAYOUT_TAG, EVENTS_TAG]);
+const fetchLayout = (eventsBanner: string) => wpQuery<WpLayoutData>(layoutQuery(eventsBanner), [LAYOUT_TAG]);
 
 async function loadLayout() {
   try {

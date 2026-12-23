@@ -25,6 +25,7 @@ export default function EventsViewTabs({ active, search, day, today }: Props) {
       {tabs.map((tab) => (
         <Link
           key={tab.key}
+          prefetch={false}
           href={tab.href}
           aria-current={tab.key === active ? "page" : undefined}
           className={tab.key === active ? `${styles.tab} ${styles.tabActive}` : styles.tab}

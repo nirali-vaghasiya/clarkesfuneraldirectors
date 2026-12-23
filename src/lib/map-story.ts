@@ -5,9 +5,9 @@ import { toImage, toText } from "@/lib/wp-fields";
 import type { FuneralHomeContent, HistoryContent, ServiceRoomContent, Statement, StoryBlock } from "@/types/story";
 import type { WpFuneralHomeData, WpHistoryData, WpServiceRoomData, WpStoryPage } from "@/types/wp-story";
 
-const toPage = (data: WpStoryPage<object>) => ({
-  seoTitle: toSeoTitle(data.nodeByUri?.title, data.generalSettings.title),
-  hero: toPageHero(data.nodeByUri?.pageCommonHeadless),
+const toPage = (data: WpStoryPage<object> | null) => ({
+  seoTitle: toSeoTitle(data?.nodeByUri?.title, data?.generalSettings.title),
+  hero: toPageHero(data?.nodeByUri?.pageCommonHeadless),
 });
 
 function toStatement(heading: string | null, value: string | null): Statement | undefined {
@@ -18,8 +18,8 @@ function toStatement(heading: string | null, value: string | null): Statement | 
 
 const hasContent = (block: StoryBlock) => Boolean(block.title || block.paragraphs.length || block.image);
 
-export function mapFuneralHome(data: WpFuneralHomeData): FuneralHomeContent {
-  const rows = data.nodeByUri?.funeralHomePageHeadless?.funeralBlocks ?? [];
+export function mapFuneralHome(data: WpFuneralHomeData | null): FuneralHomeContent {
+  const rows = data?.nodeByUri?.funeralHomePageHeadless?.funeralBlocks ?? [];
   const blocks = rows.map((row) => ({
     title: toText(row.blockTitle),
     paragraphs: toParagraphs(row.blockDescription),
@@ -28,8 +28,8 @@ export function mapFuneralHome(data: WpFuneralHomeData): FuneralHomeContent {
   return { ...toPage(data), blocks: blocks.filter(hasContent) };
 }
 
-export function mapHistory(data: WpHistoryData): HistoryContent {
-  const fields = data.nodeByUri?.historyPageHeadless;
+export function mapHistory(data: WpHistoryData | null): HistoryContent {
+  const fields = data?.nodeByUri?.historyPageHeadless;
   if (!fields) return toPage(data);
   const story = {
     title: toText(fields.storyTitle),
@@ -43,8 +43,8 @@ export function mapHistory(data: WpHistoryData): HistoryContent {
   };
 }
 
-export function mapServiceRoom(data: WpServiceRoomData): ServiceRoomContent {
-  const fields = data.nodeByUri?.serviceRoomPageHeadless;
+export function mapServiceRoom(data: WpServiceRoomData | null): ServiceRoomContent {
+  const fields = data?.nodeByUri?.serviceRoomPageHeadless;
   if (!fields) return toPage(data);
   const services = {
     title: toText(fields.servicesTitle),

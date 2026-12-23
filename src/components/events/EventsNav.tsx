@@ -15,7 +15,7 @@ function Arrow({ href, label, children }: { href: string | null; label: string; 
     );
   }
   return (
-    <Link href={href} aria-label={label} className={styles.arrow}>
+    <Link href={href} prefetch={false} rel="nofollow" aria-label={label} className={styles.arrow}>
       {children}
     </Link>
   );

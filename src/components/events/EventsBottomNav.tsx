@@ -8,7 +8,7 @@ type Props = { nav: EventsNavModel };
 function Side({ href, children }: { href: string | null; children: string }) {
   if (!href) return <span className={styles.bottomOff}>{children}</span>;
   return (
-    <Link href={href} className={styles.bottomLink}>
+    <Link href={href} prefetch={false} rel="nofollow" className={styles.bottomLink}>
       {children}
     </Link>
   );

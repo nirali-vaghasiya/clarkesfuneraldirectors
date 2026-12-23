@@ -89,6 +89,8 @@ export default function EventsDatePicker({ title, kind, value, today, weekStart,
                   {week.map((day) => (
                     <td key={day}>
                       <Link
+                        prefetch={false}
+                        rel="nofollow"
                         href={hrefFor(kind, day, today, search)}
                         onClick={() => setOpen(false)}
                         aria-current={day === today ? "date" : undefined}
